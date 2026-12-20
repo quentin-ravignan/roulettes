@@ -26,7 +26,10 @@ service cloud.firestore {
         && request.resource.data.emails == [me()]
         && request.resource.data.status == 'en attente'
         && request.resource.data.plan in [0, 390, 450, 490]);
-      allow update, delete: if isAdmin();
+      // when signing the charter, a parent updates the people allowed to pick the children up, nothing else
+      allow update: if isAdmin() || (mine(resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pickup']));
+      allow delete: if isAdmin();
     }
     match /riders/{id} {
       allow read: if isAdmin() || mine(resource.data);
@@ -39,7 +42,8 @@ service cloud.firestore {
       // parents edit the rider sheet and look, never the family link, the crew or the e-mails
       allow update: if isAdmin() || (mine(resource.data)
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['firstName', 'lastName', 'birthDate', 'stance', 'emergency', 'medical', 'imageRights', 'look', 'owned']));
+             .hasOnly(['firstName', 'lastName', 'birthDate', 'stance', 'emergency', 'medical', 'imageRights', 'look', 'owned',
+                      'allergies', 'infos', 'leaveAlone', 'imageGroup', 'schoolPickup']));
     }
     match /payments/{id} {
       allow read: if isAdmin() || mine(resource.data);
@@ -54,11 +58,12 @@ service cloud.firestore {
         && request.resource.data.emails == family(request.resource.data.familyId).emails);
       allow update, delete: if isAdmin();
     }
-    // registration files (photo, QF certificate, signature), small images stored as data URLs
+    // registration files (photo, QF certificate, signed charter), small images stored as data URLs
+    // a signed charter carries all the family's e-mails, so both parents see that it is signed
     match /inscriptionFiles/{id} {
       allow read: if isAdmin() || mine(resource.data);
       allow create: if isAdmin() || (signedIn()
-        && request.resource.data.emails == [me()]
+        && (request.resource.data.emails == [me()] || request.resource.data.emails == family(request.resource.data.familyId).emails)
         && me() in family(request.resource.data.familyId).emails);
       allow update, delete: if isAdmin();
     }

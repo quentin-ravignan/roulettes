@@ -484,9 +484,10 @@ body.noscroll{overflow:hidden}
 .cart-member p{margin:0;width:100%;color:var(--yellow);font-weight:700}
 /* phone held sideways: the village fills the screen, compact header and guide */
 @media (orientation:landscape) and (max-height:500px){.nav{padding-block:4px}.brand img{width:34px;height:34px}body.vm #village{min-height:0;height:calc(100svh - var(--hdr,56px))}body.vm #vcv{min-height:0}.mimosa .mcat{width:62px}.mbub{max-width:280px;font-size:.8rem;padding:8px 24px 8px 10px}}
-.cv-box{background:#0d0820;border-radius:20px;overflow:hidden;border:3px solid var(--pink);max-width:980px;margin:0 auto}.cv-box canvas{display:block;width:100%}.cv-ctrl{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#150d2e}.cv-ctrl button{font:inherit;font-size:1.05rem;width:40px;height:36px;border-radius:10px;border:0;background:var(--yellow);color:#150d2e;cursor:pointer;flex:none}.cv-bar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.15);cursor:pointer;overflow:hidden}.cv-bar i{display:block;height:100%;width:0;background:var(--pink)}#cv-step{font-weight:700;font-size:.9rem;color:var(--muted);min-width:52px;text-align:right}.charte-text{max-width:860px;margin:34px auto 0;background:var(--night-2);border-radius:20px;padding:22px 26px;line-height:1.6}.charte-text h3{font-family:var(--display);font-weight:400;color:var(--yellow);margin:18px 0 6px}.charte-text h3:first-child{margin-top:0}.charte-text ul{margin:0;padding-left:20px}.charte-text a{color:var(--cyan)}.charte-sign{max-width:860px;margin:22px auto 0;background:var(--night-2);border-radius:20px;padding:22px 26px;display:grid;gap:12px}.charte-sign h3{font-family:var(--display);font-weight:400;color:var(--pink);margin:0}.charte-sign .form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.charte-sign .f{display:grid;gap:6px;font-weight:700;font-size:.9rem}.charte-sign input:not([type=checkbox]){font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--night);color:var(--cream)}.charte-sign .chk{display:flex;gap:10px;align-items:flex-start}.charte-sign .btn{justify-self:start}@media (max-width:640px){.charte-sign .form2{grid-template-columns:1fr}.charte-text,.charte-sign{padding:18px}}@media (min-width:900px){section#charte{height:auto!important;min-height:calc(100svh - var(--hdr,62px))}}
+.cv-box{background:#0d0820;border-radius:20px;overflow:hidden;border:3px solid var(--pink);max-width:980px;margin:0 auto}.cv-box canvas{display:block;width:100%}.cv-ctrl{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#150d2e}.cv-ctrl button{font:inherit;font-size:1.05rem;width:40px;height:36px;border-radius:10px;border:0;background:var(--yellow);color:#150d2e;cursor:pointer;flex:none}.cv-bar{flex:1;height:10px;border-radius:999px;background:rgba(255,255,255,.15);cursor:pointer;overflow:hidden}.cv-bar i{display:block;height:100%;width:0;background:var(--pink)}#cv-step{font-weight:700;font-size:.9rem;color:var(--muted);min-width:52px;text-align:right}.charte-text{max-width:860px;margin:34px auto 0;background:var(--night-2);border-radius:20px;padding:22px 26px;line-height:1.6}.charte-text h3{font-family:var(--display);font-weight:400;color:var(--yellow);margin:18px 0 6px}.charte-text h3:first-child{margin-top:0}.charte-text ul{margin:0;padding-left:20px}.charte-text a{color:var(--cyan)}.charte-text .charte-intro{margin-top:0;font-size:1.05rem}.charte-text .charte-outro{font-weight:700;margin:18px 0 0}.charte-sign{max-width:860px;margin:22px auto 0;background:var(--night-2);border-radius:20px;padding:22px 26px;display:grid;gap:12px}.charte-sign h3{font-family:var(--display);font-weight:400;color:var(--pink);margin:0}.charte-sign .form2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.charte-sign .f{display:grid;gap:6px;font-weight:700;font-size:.9rem}.charte-sign input:not([type=checkbox]){font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--night);color:var(--cream)}.charte-sign .chk{display:flex;gap:10px;align-items:flex-start}.charte-sign .btn{justify-self:start}@media (max-width:640px){.charte-sign .form2{grid-template-columns:1fr}.charte-text,.charte-sign{padding:18px}}@media (min-width:900px){section#charte{height:auto!important;min-height:calc(100svh - var(--hdr,62px))}}
 </style>
 <script src="firebase-config.js?v=3"></script>
+<script src="rl-charte.js?v=3"></script>
 </head>
 <body>
 <script>document.body.classList.add("vm")</script>
@@ -938,9 +939,9 @@ body.noscroll{overflow:hidden}
 <section id="charte" class="night">
   <div class="wrap">
     <div class="head">
-      <p class="eyebrow">Charte du club · saison 2026-27</p>
+      <p class="eyebrow">Charte des riders · édition janvier 2027</p>
       <h2>La charte Roulettes Club</h2>
-      <p class="lead">Regarde la vidéo avec ton enfant, puis lis la charte et signe-la en bas de la page.</p>
+      <p class="lead">Regardez la vidéo avec votre enfant, lisez la charte, puis signez-la en ligne dans Mon espace.</p>
     </div>
     <div class="cv-box">
       <canvas id="charte-cv" class="scene" style="aspect-ratio:16/9" aria-label="Vidéo animée de la charte du club : valeurs, horaires, sécurité, règles, sortie des cours, contact avec la prof, paiements et assurance"></canvas>
@@ -952,69 +953,14 @@ body.noscroll{overflow:hidden}
       </div>
     </div>
 
-    <article class="charte-text" id="charte-text">
-      <h3>1. Nos valeurs</h3>
-      <ul>
-        <li><b>Féministe</b> : une coach femme, des modèles féminins. Oser, tomber, se relever, ensemble.</li>
-        <li><b>Inclusif</b> : ouvert à toutes et tous, quels que soient l’âge ou le niveau. Personne n’est trop « nul·le » pour commencer.</li>
-        <li><b>Accessible</b> : des tarifs selon le quotient familial.</li>
-        <li><b>Ancré dans le 19e</b> : né dans le quartier, par et pour ses habitant·e·s. Le club fait vivre l’espace public.</li>
-      </ul>
-      <h3>2. Les horaires (très important)</h3>
-      <ul>
-        <li>Lundi 16h30 : AlleyOop · Lundi 18h : Benihana · Mardi 16h30 : Caballerial · Mardi 18h : Disaster. 1 h de cours, 6 élèves maximum par groupe.</li>
-        <li>35 semaines dans l’année, hors vacances scolaires.</li>
-        <li><b>On arrive 5 minutes avant le début</b>, prêt·e à rouler. <b>On vient chercher l’enfant à l’heure pile</b> à la fin du cours : la coach enchaîne avec le groupe suivant.</li>
-        <li>En cas d’absence, on prévient le club à l’avance. S’il pleut, le cours est annulé ou remplacé, et on vous prévient sur WhatsApp.</li>
-      </ul>
-      <h3>3. La sécurité</h3>
-      <ul>
-        <li><b>Casque obligatoire</b> et <b>toutes les protections</b> (genouillères, coudières, protège-poignets) <b>à chaque cours</b>, et un skateboard en bon état.</li>
-        <li>Sans casque et sans protections, l’enfant ne peut pas rouler.</li>
-        <li>On attache ses cheveux, on porte des chaussures fermées et des vêtements confortables.</li>
-      </ul>
-      <h3>4. Les règles du cours</h3>
-      <ul>
-        <li>On respecte la coach, les autres riders, les passant·e·s et le matériel.</li>
-        <li>On écoute les consignes de Laurène, on attend son tour et on encourage les autres.</li>
-        <li>Pas de moquerie : tout le monde tombe, tout le monde apprend.</li>
-        <li>On reste avec le groupe et on ne quitte pas le spot sans le dire à la coach.</li>
-      </ul>
-      <h3>5. Arrivée et sortie</h3>
-      <ul>
-        <li>L’enfant est sous la responsabilité du club uniquement pendant l’heure de cours. Avant et après, il est sous la responsabilité de ses parents.</li>
-        <li>Seules les personnes autorisées par la famille (jusqu’à 3, indiquées au club) peuvent venir chercher l’enfant. Si c’est quelqu’un d’autre, on prévient le club avant.</li>
-      </ul>
-      <h3>6. Contact avec la prof</h3>
-      <ul>
-        <li>Vous pouvez parler à Laurène <b>en direct</b>, quelques minutes avant ou après le cours.</li>
-        <li>Ou <b>par téléphone / WhatsApp</b> au <a href="tel:+33768774819">07 68 77 48 19</a>, pour une absence, un retard ou une question.</li>
-      </ul>
-      <h3>7. Les paiements</h3>
-      <ul>
-        <li>Tarif annuel selon le quotient familial : 390 € (T1 à T4), 450 € (T5 à T7), 490 € (T8 à T10), plus l’adhésion à l’association de 20 €.</li>
-        <li>La cotisation est réglée selon la formule choisie à l’inscription (virement, chèque, espèces ou Pass’Sport). En cas d’arrivée en cours d’année, le prix est calculé au prorata des semaines restantes.</li>
-        <li>Chaque famille peut suivre ses paiements dans « Mon espace » sur roulettes.club.</li>
-      </ul>
-      <h3>8. L’assurance</h3>
-      <ul>
-        <li>L’adhésion à l’association permet à l’enfant d’être couvert par l’assurance du club pendant les cours.</li>
-        <li>Une assurance responsabilité civile familiale est aussi recommandée.</li>
-      </ul>
-    </article>
+    <article class="charte-text" id="charte-text"><p class="muted">Chargement de la charte…</p></article>
 
-    <form class="charte-sign" id="charte-sign" novalidate>
-      <h3>Je signe la charte</h3>
-      <div class="form2">
-        <label class="f">Prénom et nom du ou de la responsable légal·e *<input name="signer" required autocomplete="name"></label>
-        <label class="f">Prénom du ou des enfants *<input name="kids" required></label>
-      </div>
-      <label class="chk"><input type="checkbox" name="ok" required> J’ai lu la charte avec mon enfant et nous nous engageons à la respecter.</label>
-      <div class="sign-wrap"><canvas id="charte-pad" aria-label="Zone de signature"></canvas><span class="sign-hint" id="charte-hint">Signe ici avec la souris ou le doigt</span><button type="button" class="sign-clear" id="charte-clear">Effacer</button></div>
-      <p class="form-error" id="charte-err" role="alert" hidden></p>
-      <button type="submit" class="btn primary">Signer la charte</button>
-      <p class="muted" id="charte-ok" role="status" hidden></p>
-    </form>
+    <div class="charte-sign" id="charte-sign">
+      <h3>✍️ Je signe la charte en ligne</h3>
+      <p>La signature se fait dans <b>Mon espace</b>, avec l’adresse e-mail donnée à l’inscription. Vous y remplissez aussi, pour chaque enfant, la fiche santé, la personne à prévenir, l’autorisation de partir seul et le droit à l’image, ainsi que les personnes autorisées à venir le chercher.</p>
+      <p class="muted" style="margin:0"><b>Sans charte signée, on ne peut pas accueillir votre enfant au cours.</b> Ça prend 5 minutes, merci ! 🙏</p>
+      <a class="btn primary" href="espace.html#charte">Signer dans Mon espace →</a>
+    </div>
   </div>
 </section>
 
@@ -2453,8 +2399,12 @@ window.RLLoad=function(){if(window.RLD)return RLD.ready;if(!RLLoad.p)RLLoad.p=ne
       '<small>'+(a!=null?a+' ans · ':'')+(r.birthDate?'né·e le '+fd(r.birthDate)+' · ':'')+esc(r.stance||'stance ?')+'</small>'+
       '<span class="note">'+esc(f.name||'Famille ?')+(f.phone?' · '+esc(f.phone):' · pas de téléphone')+'</span>'+
       (r.emergency?'<span class="note">🚨 Urgence : '+esc(r.emergency)+'</span>':'')+
+      (window.RLCharte?(r.charte?'<span class="note">✅ Charte signée le '+fd(r.charte.date)+'</span>':'<span class="note" style="color:#ff6b8b"><b>⚠️ Charte non signée</b> : pas d’accueil au cours</span>'):'')+
+      (r.allergies?'<span class="note">⚠️ Allergies : '+esc(r.allergies)+'</span>':'')+
       (r.medical?'<span class="note">🩹 Santé : '+esc(r.medical)+'</span>':'')+
-      '<span class="note">📷 Photos : '+(r.imageRights?'autorisées':'non autorisées')+'</span>'+
+      (r.infos?'<span class="note">ℹ️ '+esc(r.infos)+'</span>':'')+
+      (r.leaveAlone!=null?'<span class="note">🚶 Partir seul : '+(r.leaveAlone?'autorisé':'non')+'</span>':'')+
+      '<span class="note">📷 Photos : '+(r.imageRights?'site et réseaux OK':'pas de publication')+(r.imageGroup!=null?(r.imageGroup?' · groupe WhatsApp OK':' · pas dans le groupe WhatsApp'):'')+'</span>'+
       ((f.pickup||[]).length?'<span class="note">🧑‍🤝‍🧑 Peuvent venir le chercher : '+f.pickup.map(function(q){var t2=tel(q.phone);return esc((q.first+' '+(q.last||'')).trim())+(q.rel?' ('+esc(q.rel)+')':'')+(t2?' · <a href="tel:'+esc(t2)+'">'+esc(q.phone)+'</a>':'')}).join(' ; ')+'</span>':'')+
       '<div class="racts">'+(w?'<a class="wa" href="'+w+'" target="_blank" rel="noopener">WhatsApp</a>':'')+(t?'<a href="tel:'+esc(t)+'">Appeler</a>':'')+(mail?'<a href="mailto:'+esc(mail)+'">E-mail</a>':'')+'</div></div>');return d}
   function byName(a,b){return String(a.name||a.firstName).localeCompare(String(b.name||b.firstName),'fr')}
@@ -2494,7 +2444,7 @@ window.RLLoad=function(){if(window.RLD)return RLD.ready;if(!RLLoad.p)RLLoad.p=ne
   // admins: everything the member space knows, read with their own rights
   function loadAdm(){return Promise.all([RLD.q('riders'),RLD.q('families'),RLD.q('inscriptionFiles').catch(function(){return[]})]).then(function(r){
     var fam={},ph={};r[1].forEach(function(f){fam[f.id]=f});r[2].sort(function(a,b){return String(a.date||'')<String(b.date||'')?-1:1}).forEach(function(x){if(x.riderId&&x.photo)ph[x.riderId]=x.photo});
-    adm=r[0].map(function(k){k.fam=fam[k.familyId];k.photo=ph[k.id]||'';return k});render()}).catch(function(e){console.warn('riders admin',e)})}
+    adm=r[0].map(function(k){k.fam=fam[k.familyId];k.photo=ph[k.id]||'';k.charte=window.RLCharte?RLCharte.of(r[2],k.familyId):null;return k});render()}).catch(function(e){console.warn('riders admin',e)})}
   var flag=false;try{flag=localStorage.getItem('rl-auth')==='1'}catch(e){}
   if(/[?&]mode=signIn/.test(location.search)&&/[?&]oobCode=/.test(location.search))flag=true;
   if(window.RLLoad){if(flag)RLLoad().then(hook);else document.addEventListener('rl-page',function(e){if(e.detail==='riders')RLLoad().catch(function(){})})}
@@ -2534,11 +2484,11 @@ window.RLLoad=function(){if(window.RLD)return RLD.ready;if(!RLLoad.p)RLLoad.p=ne
       ground(o);rider(o,coach(),640,640,1.4,t,false,t%2.4<.7?'ollie':null,(t%2.4)/.7)}},
     {n:'Les horaires',d:function(o,t){title(o,'⏰ LES HORAIRES',90,C.yellow,56);o.txt('TRÈS IMPORTANT',W/2,140,'26px Bungee, Impact, sans-serif',C.pink);
       [['LUNDI 16H30','AlleyOop',C.cyan],['LUNDI 18H','Benihana',C.pink],['MARDI 16H30','Caballerial',C.yellow],['MARDI 18H','Disaster','#7aa8ff']].forEach(function(g,i){var a=ease((t-.3-i*.35)/.5),x=110+i*270;card(o,x,190,240,130,g[2],a);o.ctx.globalAlpha=a;o.txt(g[0],x+120,245,'26px Bungee, Impact, sans-serif',g[2]);o.txt(g[1],x+120,290,'700 26px Space Grotesk, sans-serif',C.cream);o.ctx.globalAlpha=1});
-      clock(o.ctx,150,500,80,t);line(o,'On arrive 5 minutes avant, prêt·e à rouler.',410,34,C.yellow,ease((t-2)/.6));line(o,'On vient chercher l’enfant à l’heure pile.',480,34,C.yellow,ease((t-3)/.6));
-      line(o,'1 h par semaine · 35 semaines, hors vacances scolaires',570,26,C.muted,ease((t-4)/.6))}},
+      clock(o.ctx,150,500,80,t);line(o,'On arrive à l’heure, protections mises.',410,34,C.yellow,ease((t-2)/.6));line(o,'On vient chercher l’enfant à l’heure pile.',480,34,C.yellow,ease((t-3)/.6));
+      line(o,'16h30 : la prof récupère les riders à l’école · 18h : tout se passe sur le spot',570,26,C.muted,ease((t-4)/.6))}},
     {n:'Absence et pluie',d:function(o,t){var c=o.ctx;title(o,'ABSENCE OU PLUIE ?',100,C.cyan);
       for(var i=0;i<40;i++){var x=(i*97)%W,y=((t*420+i*61)%560)+140;c.strokeStyle='rgba(26,233,245,.35)';c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(x-6,y+20);c.stroke()}
-      list(o,['Ton enfant ne vient pas ? On prévient le club avant le cours.','Il pleut ? Le cours est annulé ou remplacé.','On vous prévient sur le groupe WhatsApp.'],250,t);ground(o);rider(o,ch(2),980,640,1.3,t,true)}},
+      list(o,['Absence, retard, changement ? Message privé à la prof, 3 h avant.','Mauvais temps ? Une autre activité skate, pas loin.','Tout changement est annoncé sur le groupe WhatsApp.'],250,t);ground(o);rider(o,ch(2),980,640,1.3,t,true)}},
     {n:'La sécurité',d:function(o,t){var c=o.ctx;title(o,'LA SÉCURITÉ',90,C.pink);o.txt('OBLIGATOIRE À CHAQUE COURS',W/2,140,'26px Bungee, Impact, sans-serif',C.yellow);
       var it=[['Casque',function(x,y,s){helmet(c,x,y,s)}],['Genouillères',function(x,y,s){kneePad(c,x,y,s,C.cyan)}],['Coudières',function(x,y,s){kneePad(c,x,y,s*.8,C.yellow)}],['Protège-poignets',function(x,y,s){wrist(c,x,y,s)}],['Skateboard',function(x,y,s){deck(c,x,y,s)}]];
       it.forEach(function(v,i){var a=ease((t-.4-i*.5)/.5),x=170+i*235;c.globalAlpha=a;v[1](x,270,1.3*a+.001);c.globalAlpha=1;o.ctx.globalAlpha=a;o.txt(v[0],x,370,'700 24px Space Grotesk, sans-serif',C.cream);o.ctx.globalAlpha=1;tick(c,x+50,220,ease((t-1-i*.5)/.3))});
@@ -2547,19 +2497,19 @@ window.RLLoad=function(){if(window.RLD)return RLD.ready;if(!RLLoad.p)RLLoad.p=ne
       list(o,['🤝 On respecte la coach, les riders, les passant·e·s et le matériel.','👂 On écoute les consignes et on attend son tour.','📣 On encourage les autres. Pas de moquerie : tout le monde tombe.','👀 On reste avec le groupe.'],190,t);
       ground(o);for(var i=0;i<3;i++)rider(o,ch(i+3),360+i*280,640,1.2,t+i,i===2,(t+i*.8)%3<.7?'ollie':null,((t+i*.8)%3)/.7)}},
     {n:'Arrivée et sortie',d:function(o,t){title(o,'ARRIVÉE ET SORTIE',90,C.yellow);
-      list(o,['Le club s’occupe de l’enfant pendant l’heure de cours.','Avant et après, il est sous la responsabilité de ses parents.','Seules les personnes autorisées par la famille','(jusqu’à 3, indiquées au club) peuvent venir le chercher.'],190,t);
+      list(o,['Le club s’occupe de l’enfant pendant le cours.','Avant et après : il est sous la responsabilité des parents.','Il repart avec une personne autorisée (jusqu’à 3),','ou seul si vous l’avez autorisé. Retard de plus de 10 min : 5 €.'],190,t);
       ground(o);var a=ease((t-2)/2);rider(o,ch(1),760-a*200,640,1.2,t,true);rider(o,coach(),960,640,1.3,t,true)}},
-    {n:'Contact avec la prof',d:function(o,t){var c=o.ctx;title(o,'PARLER À LAURÈNE',90,C.pink);
+    {n:'Contact avec la prof',d:function(o,t){var c=o.ctx;title(o,'PARLER À LA PROF',90,C.pink);
       card(o,120,170,480,230,C.cyan,ease((t-.3)/.5));c.globalAlpha=ease((t-.3)/.5);o.txt('🗣️ EN DIRECT',360,235,'30px Bungee, Impact, sans-serif',C.cyan);o.wrap('Quelques minutes avant ou après le cours, sur le spot.',360,290,400,34,'600 24px Space Grotesk, sans-serif',C.cream);c.globalAlpha=1;
-      card(o,680,170,480,230,C.yellow,ease((t-1.2)/.5));c.globalAlpha=ease((t-1.2)/.5);o.txt('📞 PAR TÉLÉPHONE',920,235,'30px Bungee, Impact, sans-serif',C.yellow);o.wrap('Ou WhatsApp au 07 68 77 48 19 : absence, retard, question.',920,290,400,34,'600 24px Space Grotesk, sans-serif',C.cream);c.globalAlpha=1;
+      card(o,680,170,480,230,C.yellow,ease((t-1.2)/.5));c.globalAlpha=ease((t-1.2)/.5);o.txt('💬 PAR WHATSAPP',920,235,'30px Bungee, Impact, sans-serif',C.yellow);o.wrap('Ou en message privé WhatsApp : absence, retard, question.',920,290,400,34,'600 24px Space Grotesk, sans-serif',C.cream);c.globalAlpha=1;
       ground(o);rider(o,coach(),W/2,640,1.45,t,false)}},
     {n:'Les paiements',d:function(o,t){title(o,'LES PAIEMENTS',90,C.yellow);
       [['T1 À T4','390 €',C.cyan],['T5 À T7','450 €',C.pink],['T8 À T10','490 €',C.yellow]].forEach(function(p,i){var a=ease((t-.3-i*.4)/.5),x=190+i*320;card(o,x,140,260,150,p[2],a);o.ctx.globalAlpha=a;o.txt('QF '+p[0],x+130,195,'22px Bungee, Impact, sans-serif',p[2]);o.txt(p[1],x+130,260,'48px Bungee, Impact, sans-serif',C.cream);o.ctx.globalAlpha=1});
       list(o,['+ 20 € d’adhésion à l’association','Réglé selon la formule choisie à l’inscription.','Arrivée en cours d’année : prix au prorata. Suivi dans « Mon espace ».'],360,t-1.2);ground(o)}},
     {n:'L’assurance',d:function(o,t){var c=o.ctx;title(o,'L’ASSURANCE',100,C.cyan);
       var a=ease(t/.8);c.save();c.translate(W/2,290);c.scale(a,a);c.fillStyle=C.cyan;c.beginPath();c.moveTo(0,-110);c.lineTo(90,-70);c.lineTo(80,40);c.quadraticCurveTo(40,100,0,120);c.quadraticCurveTo(-40,100,-80,40);c.lineTo(-90,-70);c.closePath();c.fill();c.restore();tick(c,W/2,290,ease((t-.8)/.4));
-      line(o,'Avec l’adhésion, l’enfant est couvert par l’assurance du club pendant les cours.',460,30,C.cream,ease((t-1.2)/.6));line(o,'Une assurance responsabilité civile familiale est aussi recommandée.',540,26,C.muted,ease((t-2.2)/.6));ground(o)}},
-    {n:'À toi de signer',d:function(o,t){title(o,'MERCI !',170,C.pink,80);line(o,'Lis la charte avec ton enfant et signe-la juste en dessous.',280,34,C.cream,ease((t-.5)/.6));o.txt('↓',W/2,380+Math.sin(t*5)*10,'70px Bungee, Impact, sans-serif',C.yellow);
+      line(o,'Tous les adhérent·es sont assuré·es par le club, y compris en cas de chute.',460,30,C.cream,ease((t-1.2)/.6));line(o,'Le détail des garanties est disponible sur simple demande.',540,26,C.muted,ease((t-2.2)/.6));ground(o)}},
+    {n:'À toi de signer',d:function(o,t){title(o,'MERCI !',170,C.pink,80);line(o,'Lisez la charte et signez-la en ligne dans Mon espace.',280,34,C.cream,ease((t-.5)/.6));o.txt('↓',W/2,380+Math.sin(t*5)*10,'70px Bungee, Impact, sans-serif',C.yellow);
       ground(o);for(var i=0;i<5;i++){var j=(t*1.3+i*.37)%2.2;rider(o,ch(i),160+i*240,640,1.2,t+i,i%2===1,j<.7?['ollie','flip','shove'][i%3]:null,j/.7)}}}
   ];
   var TOTAL=SC.length*DUR,stepEl=document.getElementById('cv-step'),bar=document.getElementById('cv-bar'),fill=bar.querySelector('i'),playB=document.getElementById('cv-play');
@@ -2580,26 +2530,8 @@ window.RLLoad=function(){if(window.RLD)return RLD.ready;if(!RLLoad.p)RLLoad.p=ne
   rlScene(cv,W,H,draw,function(){return null},function(){});
   document.addEventListener('rl-page',function(e){if(e.detail==='charte'){vt=0;setPlay(true)}});
 
-  // ---- the signature: kept with the family's registration files (Mon espace)
-  var pad=document.getElementById('charte-pad'),pc=pad.getContext('2d'),drawn=false,down=false,hint=document.getElementById('charte-hint');
-  function fit(){var r=pad.getBoundingClientRect();if(!r.width)return;pad.width=r.width*2;pad.height=r.height*2;pc.scale(2,2);pc.lineWidth=2.5;pc.lineCap='round';pc.strokeStyle='#fbf4e6';drawn=false;hint.hidden=false}
-  document.addEventListener('rl-page',function(e){if(e.detail==='charte')setTimeout(fit,50)});window.addEventListener('resize',fit);
-  function pos(e){var r=pad.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-  pad.addEventListener('pointerdown',function(e){down=true;pad.setPointerCapture(e.pointerId);var p=pos(e);pc.beginPath();pc.moveTo(p[0],p[1])});
-  pad.addEventListener('pointermove',function(e){if(!down)return;var p=pos(e);pc.lineTo(p[0],p[1]);pc.stroke();drawn=true;hint.hidden=true});
-  pad.addEventListener('pointerup',function(){down=false});
-  document.getElementById('charte-clear').onclick=fit;
-  var fm=document.getElementById('charte-sign'),err=document.getElementById('charte-err'),ok=document.getElementById('charte-ok');
-  function fail(m){err.textContent=m;err.hidden=false}
-  fm.onsubmit=function(e){e.preventDefault();err.hidden=true;var signer=fm.signer.value.trim(),kids=fm.kids.value.trim();
-    if(!signer||!kids)return fail('Indique ton nom et le prénom de ton ou tes enfants.');if(!fm.ok.checked)return fail('Coche la case pour t’engager à respecter la charte.');if(!drawn)return fail('Signe dans le cadre.');
-    var btn=fm.querySelector('button[type=submit]');btn.disabled=true;ok.hidden=false;ok.textContent='Connexion à ton espace famille…';
-    var sign=pad.toDataURL('image/png');
-    (window.RLLoad?RLLoad():Promise.reject()).then(function(){var u=RLD.user();return u?u:RLD.signIn().then(function(r){return(r&&r.user)||RLD.user()})}).then(function(u){var me=String(u&&u.email||'').toLowerCase();if(!me)throw new Error('no user');
-      return RLD.q('families',[['emails','array-contains',me]]).then(function(f){if(!f.length)throw new Error('no family');
-        return RLD.add('inscriptionFiles',{familyId:f[0].id,emails:[me],kind:'charte',signer:signer,kids:kids,sign:sign,date:new Date().toISOString().slice(0,10),season:'2026-27'})})})
-      .then(function(){ok.textContent='Merci '+signer+' ! La charte est signée et enregistrée dans ton espace famille.';btn.textContent='Charte signée ✓'})
-      .catch(function(x){btn.disabled=false;ok.hidden=true;fail(x&&x.message==='no family'?'Ton compte n’est relié à aucune famille du club. Connecte-toi avec l’adresse e-mail donnée à l’inscription, ou écris-nous.':'Pour enregistrer ta signature, connecte-toi avec l’adresse e-mail donnée à l’inscription (Google), puis réessaie.')})};
+  // ---- the text comes from rl-charte.js (the same text is signed in Mon espace)
+  var tx=document.getElementById('charte-text');if(window.RLCharte)tx.innerHTML=RLCharte.html+'<p class="muted" style="margin-top:14px">'+RLCharte.label+'</p>';
 })();
 </script>
 

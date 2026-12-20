@@ -62,7 +62,7 @@ h3{margin:0 0 8px;font-size:1.05rem}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
 .tools input[type=search]{flex:1;min-width:180px}
 input,select,textarea{background:var(--night);color:var(--cream);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
-input[type=checkbox]{width:auto}
+input[type=checkbox],input[type=radio]{width:auto}
 textarea{min-height:80px}
 label.f{display:block;font-size:.85rem;color:var(--muted);margin-bottom:10px}
 label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--cream)}
@@ -72,6 +72,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--cream)}
 .swatches button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--cyan)}
 dialog{background:var(--night2);color:var(--cream);border:1px solid var(--line);border-radius:20px;padding:0;width:min(760px,96vw);max-height:92vh}
 dialog::backdrop{background:rgba(8,4,20,.75)}
+dialog.lock{width:min(900px,98vw)}dialog.lock::backdrop{background:rgba(8,4,20,.92);backdrop-filter:blur(6px)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--night2);z-index:2}
 .db{padding:18px;overflow:auto}
 .sub{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
@@ -82,6 +83,14 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 @media (max-width:640px){.form2{grid-template-columns:1fr}.rider{grid-template-columns:90px 1fr}.rider canvas{width:90px;height:110px}}
 .tbl.fam tr.ffirst td{border-top:2px solid rgba(255,255,255,.18)}.tbl.fam tr.fnext td{border-top:1px dashed rgba(255,255,255,.07)}.tbl.fam td.fcell{vertical-align:middle;background:rgba(255,255,255,.025)}
 .pk{border:1px solid var(--line,#3a2d66);border-radius:12px;padding:10px 12px;margin:10px 0}.pk legend{padding:0 6px;font-weight:700;font-size:.9rem}.pkrow{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:6px;margin:6px 0}@media (max-width:640px){.pkrow{grid-template-columns:1fr 1fr}}
+.ch-banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(252,5,143,.12);border:1.5px solid var(--pink,#fc058f);border-radius:16px;padding:12px 16px;margin-bottom:14px}
+.ch-banner p{margin:0}
+.ch-text{line-height:1.6;max-height:420px;overflow:auto;background:var(--night);border-radius:14px;padding:14px 18px}.ch-text h3{color:var(--yellow);margin:16px 0 4px;font-size:1.05rem}.ch-text ul{margin:0;padding-left:20px}.ch-text a{color:var(--cyan)}
+.ch-kid{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}.ch-kid legend{padding:0 6px;font-weight:700}
+.ch-q{margin:6px 0 10px}.ch-q>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}.ch-q label{display:inline-flex;gap:6px;align-items:center;margin-right:16px}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:4px}.ch-grid .ch-q{margin:4px 0}@media (max-width:640px){.ch-grid{grid-template-columns:1fr}}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.chk input{margin-top:4px}
+.tag.no{background:rgba(255,80,110,.15);border-color:#ff506e;color:#ff8aa0}.tag.yes{background:rgba(63,209,122,.15);border-color:#3fd17a;color:#7be3a5}
 </style>
 </head>
 <body>
@@ -96,6 +105,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 <script src="firebase-config.js?v=3"></script>
 <script src="rl-data.js?v=8"></script>
 <script src="rl-rider.js?v=4"></script>
+<script src="rl-charte.js?v=3"></script>
 <script>
 (function(){
   var main=document.getElementById('main'),who=document.getElementById('who'),dlg=document.getElementById('dlg'),dlgT=document.getElementById('dlg-t'),dlgB=document.getElementById('dlg-b');
@@ -149,15 +159,30 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
     .then(function(r){return{fams:r[0],riders:r[1],pays:r[2],orders:r[3]}})}
 
   // ---------- app shell
-  var TABS_M=[['riders','Mes riders'],['pay','Paiements'],['orders','Commandes']],TABS_A=[['crm','Adhérent·es'],['coach','Prof'],['bank','Banque'],['part','Partenaires'],['set','Réglages']];
-  function shell(){main.innerHTML=(RLD.mode==='demo'?'<p class="demo">Mode démo : données fictives, gardées seulement dans ce navigateur.</p>':'')+'<h1>Salut '+esc((user.name||'').split(' ')[0])+' !</h1><div class="tabs" role="tablist" id="tabs"></div><div id="panel"></div>';
+  var TABS_M=[['riders','Mes riders'],['charte','Charte'],['pay','Paiements'],['orders','Commandes']],TABS_A=[['crm','Adhérent·es'],['coach','Prof'],['bank','Banque'],['part','Partenaires'],['set','Réglages']];
+  // a parent whose family has not validated the current charter: a popup that cannot be closed, before anything else
+  var locked=false;
+  function gateCharte(){if(user.admin||!window.RLCharte)return Promise.resolve(false);
+    return Promise.all([mine(),myCharte()]).then(function(r){if(!r[0].fams.length||r[1])return false;
+      locked=true;open('Bienvenue ! Une dernière étape avant de rouler 🛹','<div id="chpop"></div>');document.getElementById('dlg-x').hidden=true;dlg.classList.add('lock');
+      return pCharte(document.getElementById('chpop')).then(function(){return true})},function(){return false})}
+  dlg.addEventListener('cancel',function(e){if(locked)e.preventDefault()});
+  function shell(){if(!shell.ok&&!user.admin){shell.ok=true;main.innerHTML='<p class="muted">Chargement…</p>';gateCharte().then(function(l){if(!l)shell()});return}
+    main.innerHTML=(RLD.mode==='demo'?'<p class="demo">Mode démo : données fictives, gardées seulement dans ce navigateur.</p>':'')+'<h1>Salut '+esc((user.name||'').split(' ')[0])+' !</h1><div class="tabs" role="tablist" id="tabs"></div><div id="panel"></div>';
     var tb=document.getElementById('tabs'),list=TABS_M.slice();if(user.admin)list=list.concat([['|']],TABS_A);
     tb.innerHTML=list.map(function(x){return x[0]==='|'?'<span class="sep"></span>':'<button role="tab" data-t="'+x[0]+'" aria-selected="false">'+x[1]+'</button>'}).join('');
     [].forEach.call(tb.querySelectorAll('[data-t]'),function(b){b.onclick=function(){go(b.dataset.t)}});
-    go(tab||(user.admin?'crm':'riders'))}
+    if(location.hash==='#charte'){if(!tab)tab='charte';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+    go(tab||(user.admin?'crm':'riders'));chBanner()}
+  // a family that has not signed the current charter sees it everywhere, and the tab is marked
+  function chBanner(){if(!window.RLCharte)return;mine().then(function(d){if(!d.fams.length)return;return myCharte().then(function(c){var b=document.querySelector('#tabs [data-t=charte]');
+    if(b)b.textContent=c?'Charte ✓':'Charte ⚠️';var old=document.getElementById('chb');if(old)old.remove();if(c)return;
+    var el=document.createElement('div');el.className='ch-banner';el.id='chb';el.innerHTML='<p>✍️ <b>Charte des riders à signer</b> : sans elle, on ne peut plus accueillir '+esc(d.riders.map(function(r){return r.firstName}).join(', ')||'votre enfant')+' au cours. 5 minutes, promis !</p><button class="btn small primary">Signer la charte</button>';
+    el.querySelector('button').onclick=function(){go('charte')};document.getElementById('tabs').before(el)})}).catch(function(e){console.warn(e)})}
+  function myCharte(){return RLD.q('inscriptionFiles',[['emails','array-contains',user.email]]).then(function(fl){return RLCharte.of(fl)})}
   function go(t){tab=t;[].forEach.call(document.querySelectorAll('#tabs [data-t]'),function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))});
     var p=document.getElementById('panel');p.innerHTML='<p class="muted">Chargement…</p>';
-    ({riders:pRiders,pay:pPay,orders:pOrders,crm:pCrm,kids:pKids,coach:pCoach,bank:pBank,part:pPart,set:pSet}[t])(p).catch(fail)}
+    ({riders:pRiders,charte:pCharte,pay:pPay,orders:pOrders,crm:pCrm,kids:pKids,coach:pCoach,bank:pBank,part:pPart,set:pSet}[t])(p).catch(fail)}
 
   // ---------- parent: riders
   function pRiders(p){return mine().then(function(d){
@@ -173,6 +198,50 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
     [].forEach.call(p.querySelectorAll('[data-edit]'),function(b){b.onclick=function(){riderForm(d.riders.filter(function(r){return r.id===b.dataset.edit})[0],false,function(){go('riders')})}});
     [].forEach.call(p.querySelectorAll('[data-look]'),function(b){b.onclick=function(){lookForm(d.riders.filter(function(r){return r.id===b.dataset.look})[0])}})})}
   function noFamily(){return'<div class="card"><h2>Aucun rider relié à ton compte</h2><p>L’adresse <b>'+esc(user.email)+'</b> n’est pas encore rattachée à une famille du club. Écris-nous et on la relie à ton inscription.</p><p><a class="btn primary" href="mailto:contact@roulettes.club?subject=Mon%20espace%20Roulettes&body=Bonjour%2C%20pouvez-vous%20relier%20mon%20adresse%20'+encodeURIComponent(user.email)+'%20%C3%A0%20mon%20inscription%20%3F">Écrire au club</a></p></div>'}
+  // ---------- parent: the riders' charter, filled in and validated online (a ticked box + the button, no drawn signature)
+  function pCharte(p){return Promise.all([mine(),myCharte()]).then(function(r){var d=r[0],done=r[1],C=window.RLCharte;
+    if(!d.fams.length||!d.riders.length){p.innerHTML=noFamily();return}
+    var fam=d.fams[0],kids=d.riders.filter(function(k){return k.familyId===fam.id});if(!kids.length)kids=d.riders;
+    var head=done?'<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✅ Charte validée, merci !</h2><p style="margin:0">Validée le '+fd(done.date)+' par '+esc(done.signer)+' pour '+esc(done.kids)+' ('+esc(C.label)+'). Une info a changé ? Corrigez-la ci-dessous et validez à nouveau.</p></div>':
+      '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✍️ La charte des riders</h2><p style="margin:0">3 étapes, 5 minutes : lisez la charte, remplissez la fiche, validez. <b>Sans charte validée, on ne peut pas accueillir votre enfant au cours.</b></p></div>';
+    function yn(name,v,yes,no){return'<label><input type="radio" name="'+name+'" value="1"'+(v===true?' checked':'')+'> '+(yes||'Oui')+'</label><label><input type="radio" name="'+name+'" value="0"'+(v===false?' checked':'')+'> '+(no||'Non')+'</label>'}
+    function q(label,name,v){return'<div class="ch-q"><span>'+label+'</span>'+yn(name,v)+'</div>'}
+    var pk=fam.pickup||[];
+    p.innerHTML=head+'<div class="card"><h2 style="margin-top:0">1. Je lis la charte</h2><details'+(done?'':' open')+'><summary style="cursor:pointer;font-weight:700">La charte des riders ('+esc(C.label)+')</summary><div class="ch-text" style="margin-top:10px">'+C.html+'</div></details>'+
+      '<form id="chf" novalidate><h2 style="margin-top:22px">2. Je remplis la fiche</h2>'+kids.map(function(k,i){var school=C.school.indexOf(k.crew)>=0,photo=k.imageGroup==null&&!k.imageRights?undefined:!!k.imageRights;
+        return'<fieldset class="ch-kid"><legend>🛹 '+esc(k.firstName+' '+(k.lastName||''))+(k.crew?' · '+esc(k.crew):'')+'</legend>'+
+          '<div class="form2"><label class="f">Date de naissance<input type="date" name="b'+i+'" value="'+esc(k.birthDate||'')+'"></label>'+
+          '<label class="f">En cas d’urgence, on appelle (nom, lien, téléphone)<input name="e'+i+'" value="'+esc(k.emergency||'')+'" placeholder="Awa Diallo, maman, 06 12 34 56 78"></label>'+
+          '<label class="f">Allergies<input name="al'+i+'" value="'+esc(k.allergies||'')+'" placeholder="Aucune"></label>'+
+          '<label class="f">Santé, précautions, autres infos utiles<input name="m'+i+'" value="'+esc([k.medical,k.infos].filter(Boolean).join(' · '))+'" placeholder="Asthme, traitement, lunettes…"></label></div>'+
+          '<div class="ch-grid">'+q('Peut partir seul à la fin du cours','a'+i,k.leaveAlone)+(school?q('La prof le récupère à l’école (16h30)','s'+i,k.schoolPickup):'')+
+          q('📸 Photos dans le groupe WhatsApp des familles','g'+i,k.imageGroup)+q('📸 Photos sur le site et les réseaux du club','w'+i,photo)+'</div></fieldset>'}).join('')+
+      '<fieldset class="pk"><legend>👥 Qui peut venir chercher '+(kids.length>1?'les enfants':'votre enfant')+' ? (vous compris si vous venez vous-même)</legend>'+[0,1,2].map(function(i){var x=pk[i]||{};return'<div class="pkrow"><input name="pk'+i+'f" placeholder="Prénom" value="'+esc(x.first)+'"><input name="pk'+i+'l" placeholder="Nom" value="'+esc(x.last)+'"><input name="pk'+i+'p" type="tel" placeholder="Téléphone" value="'+esc(x.phone)+'"><input name="pk'+i+'r" placeholder="Lien : maman, nounou, grand-père…" value="'+esc(x.rel)+'"></div>'}).join('')+'</fieldset>'+
+      '<h2>3. Je valide</h2><label class="f">Prénom et nom du parent / représentant·e légal·e<input name="signer" autocomplete="name" value="'+esc(done?done.signer:(user.name&&user.name!==user.email?user.name:''))+'"></label>'+
+      '<label class="chk"><input type="checkbox" name="ok"> <span>J’ai lu et j’accepte la charte des riders ('+esc(C.label)+'). Les informations de la fiche sont exactes et je préviens le club si elles changent. En cas d’urgence, j’autorise l’encadrante à appeler les secours et à faire prendre en charge mon enfant par eux, en me prévenant au plus vite.</span></label>'+
+      '<p class="due" id="cherr" role="alert" hidden></p><div class="row"><button class="btn primary" type="submit">'+(done?'Valider à nouveau':'Valider la charte')+'</button></div></form></div>';
+    if(locked){p.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center;margin:14px 0 0">Pas le bon compte ? <button type="button" class="btn small ghost" id="chout">Se déconnecter</button></p>');document.getElementById('chout').onclick=function(){RLD.signOut()}}
+    var f=document.getElementById('chf'),err=document.getElementById('cherr');
+    function bad(m,el){err.textContent=m;err.hidden=false;if(el&&el.focus)el.focus();else err.scrollIntoView({block:'center'})}
+    function radio(n){var x=f.querySelector('[name="'+n+'"]:checked');return x?x.value==='1':null}
+    f.onsubmit=function(e){e.preventDefault();err.hidden=true;var rows=[];
+      for(var i=0;i<kids.length;i++){var k=kids[i],nm=k.firstName,row={id:k.id,name:(k.firstName+' '+(k.lastName||'')).trim(),birthDate:val(f,'[name=b'+i+']'),emergency:val(f,'[name=e'+i+']'),leaveAlone:radio('a'+i),allergies:val(f,'[name=al'+i+']'),medical:val(f,'[name=m'+i+']'),infos:'',imageGroup:radio('g'+i),imageRights:radio('w'+i)};
+        if(C.school.indexOf(k.crew)>=0)row.schoolPickup=radio('s'+i);
+        if(!row.birthDate)return bad('Indiquez la date de naissance de '+nm+'.',f.querySelector('[name=b'+i+']'));
+        if(row.emergency.replace(/\D/g,'').length<8)return bad('Indiquez qui appeler en urgence pour '+nm+', avec son téléphone.',f.querySelector('[name=e'+i+']'));
+        if(row.leaveAlone==null||('schoolPickup' in row&&row.schoolPickup==null)||row.imageGroup==null||row.imageRights==null)return bad('Répondez oui ou non à chaque question pour '+nm+'.');
+        rows.push(row)}
+      var pick=[0,1,2].map(function(i){return{first:val(f,'[name=pk'+i+'f]'),last:val(f,'[name=pk'+i+'l]'),phone:val(f,'[name=pk'+i+'p]'),rel:val(f,'[name=pk'+i+'r]')}}).filter(function(x){return x.first||x.last||x.phone});
+      if(pick.some(function(x){return!x.first||!x.last||x.phone.replace(/\D/g,'').length<8}))return bad('Pour chaque personne qui vient chercher l’enfant : prénom, nom et téléphone.',f.querySelector('[name=pk0f]'));
+      if(!pick.length&&rows.some(function(x){return!x.leaveAlone}))return bad('Indiquez au moins une personne qui vient chercher votre enfant, avec son téléphone.',f.querySelector('[name=pk0f]'));
+      var signer=val(f,'[name=signer]');if(!signer)return bad('Indiquez votre prénom et votre nom.',f.querySelector('[name=signer]'));
+      if(!f.ok.checked)return bad('Cochez la case pour valider la charte.',f.ok);
+      var btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Enregistrement…';
+      var now=new Date(),file={familyId:fam.id,emails:fam.emails||[user.email],kind:'charte',version:C.version,signer:signer,by:user.email,accepted:true,kids:rows.map(function(x){return x.name}).join(', '),date:today(),at:now.toISOString(),season:S.season||'',answers:{riders:rows,pickup:pick}};
+      // the validated copy first (it is the proof: who, which account, when, which version), then the rider sheets and the people allowed to pick up
+      RLD.add('inscriptionFiles',file).then(function(){var ops=rows.map(function(x){var data={birthDate:x.birthDate,emergency:x.emergency,leaveAlone:x.leaveAlone,allergies:x.allergies,medical:x.medical,infos:'',imageGroup:x.imageGroup,imageRights:x.imageRights};if('schoolPickup' in x)data.schoolPickup=x.schoolPickup;return{col:'riders',id:x.id,op:'update',data:data}});
+          ops.push({col:'families',id:fam.id,op:'update',data:{pickup:pick}});return RLD.batch(ops)})
+        .then(function(){toast('Charte validée, merci '+signer.split(' ')[0]+' ! 🤘');if(locked){locked=false;dlg.classList.remove('lock');document.getElementById('dlg-x').hidden=false;dlg.close();tab=null;shell();return}tab='charte';shell()},function(x){btn.disabled=false;btn.textContent='Valider la charte';fail(x);bad('L’enregistrement n’a pas marché. Réessayez, ou écrivez-nous à contact@roulettes.club.')})}})}
   function riderForm(r,admin,done,famId,emails){r=r||{};var crews=(S.crews||CREWS);
     open(r.id?'Fiche de '+r.firstName:'Nouveau rider','<form id="rf"><div class="form2">'+
       '<label class="f">Prénom<input name="firstName" required value="'+esc(r.firstName)+'"></label><label class="f">Nom<input name="lastName" value="'+esc(r.lastName)+'"></label>'+
@@ -181,11 +250,15 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
       (admin?'<label class="f">Crew<select name="crew"><option value="">—</option>'+crews.map(function(c){return'<option'+(r.crew===c.name?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select></label>':'<label class="f">Crew<input disabled value="'+esc(r.crew||'—')+'"></label>')+
       '<label class="f">Contact d’urgence<input name="emergency" value="'+esc(r.emergency)+'" placeholder="Nom et téléphone"></label>'+
       (admin?'<label class="f">Formule de ce rider<select name="plan"><option value="">— (formule de la famille)</option>'+PLANS.map(function(x){return'<option value="'+x[0]+'"'+(r.plan!=null&&r.plan!==''&&+r.plan===+x[0]?' selected':'')+'>'+planName(x[0])+'</option>'}).join('')+'</select></label><label class="f">Adhésion de ce rider (€)<input type="number" name="adhesion" value="'+esc(r.adhesion==null?'':r.adhesion)+'"></label><label class="f">Premier cours (arrivée en cours d’année : le prix est calculé au prorata)<input type="date" name="startDate" value="'+esc(r.startDate||'')+'"></label><label class="f">Prix convenu des cours (€, remplace la formule et le prorata)<input type="number" step="1" name="price" value="'+esc(r.price==null?'':r.price)+'"></label>':'')+'</div>'+
-      '<label class="f">Infos santé (allergies, traitement…)<textarea name="medical">'+esc(r.medical)+'</textarea></label>'+
-      '<label><input type="checkbox" name="imageRights"'+(r.imageRights?' checked':'')+'> J’autorise le club à publier des photos où mon enfant apparaît</label>'+
+      '<label class="f">Allergies<input name="allergies" value="'+esc(r.allergies)+'"></label>'+
+      '<label class="f">Infos santé (problèmes, traitement, précautions…)<textarea name="medical">'+esc(r.medical)+'</textarea></label>'+
+      '<label class="f">Autres infos utiles<input name="infos" value="'+esc(r.infos)+'"></label>'+
+      '<label><input type="checkbox" name="leaveAlone"'+(r.leaveAlone?' checked':'')+'> Mon enfant peut partir seul à la fin du cours</label><br>'+
+      '<label><input type="checkbox" name="imageGroup"'+(r.imageGroup?' checked':'')+'> J’autorise les photos de mon enfant dans le groupe WhatsApp des familles</label><br>'+
+      '<label><input type="checkbox" name="imageRights"'+(r.imageRights?' checked':'')+'> J’autorise le club à publier des photos de mon enfant sur le site et ses réseaux</label>'+
       '<div class="row end" style="margin-top:16px">'+(admin&&r.id?'<button type="button" class="btn small ghost due" id="rdel">Supprimer</button>':'')+'<button class="btn primary">Enregistrer</button></div></form>',function(b){
       var f=b.querySelector('#rf');f.onsubmit=function(e){e.preventDefault();
-        var data={firstName:val(f,'[name=firstName]'),lastName:val(f,'[name=lastName]'),birthDate:val(f,'[name=birthDate]'),stance:val(f,'[name=stance]'),emergency:val(f,'[name=emergency]'),medical:val(f,'[name=medical]'),imageRights:val(f,'[name=imageRights]')};
+        var data={firstName:val(f,'[name=firstName]'),lastName:val(f,'[name=lastName]'),birthDate:val(f,'[name=birthDate]'),stance:val(f,'[name=stance]'),emergency:val(f,'[name=emergency]'),medical:val(f,'[name=medical]'),allergies:val(f,'[name=allergies]'),infos:val(f,'[name=infos]'),leaveAlone:val(f,'[name=leaveAlone]'),imageGroup:val(f,'[name=imageGroup]'),imageRights:val(f,'[name=imageRights]')};
         if(admin){data.crew=val(f,'[name=crew]');var pl=val(f,'[name=plan]');data.plan=pl===''?null:+pl;var ad=val(f,'[name=adhesion]');data.adhesion=ad===''?null:+ad;data.startDate=val(f,'[name=startDate]')||null;var pc=val(f,'[name=price]');data.price=pc===''?null:+pc}
         var pr=r.id?RLD.update('riders',r.id,data).then(function(){return pub(Object.assign({},r,data))}):RLD.add('riders',Object.assign(data,{familyId:famId,emails:emails||[],look:RLD.defaultLook(),owned:[],status:'validée'})).then(function(id){return pub(Object.assign({id:id},data))});
         pr.then(function(){dlg.close();toast('Fiche enregistrée');done&&done()},fail)};
@@ -226,22 +299,22 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
       '<p style="margin-top:14px"><a class="btn" href="./#shop">Aller au shop</a></p></div>'})}
 
   // ---------- admin: members CRM
-  function loadAll(){return Promise.all([settings(),RLD.q('families'),RLD.q('riders'),RLD.q('payments'),RLD.q('orders'),RLD.q('reminders')]).then(function(r){syncPublic(r[2]);return{fams:r[1],riders:r[2],pays:r[3],orders:r[4],rem:r[5]}})}
+  function loadAll(){return Promise.all([settings(),RLD.q('families'),RLD.q('riders'),RLD.q('payments'),RLD.q('orders'),RLD.q('reminders'),RLD.q('inscriptionFiles',[['kind','==','charte']]).catch(function(){return[]})]).then(function(r){syncPublic(r[2]);return{fams:r[1],riders:r[2],pays:r[3],orders:r[4],rem:r[5],chartes:r[6]}})}
   function famRows(d){return d.fams.map(function(f){var pays=d.pays.filter(function(x){return x.familyId===f.id}),ords=d.orders.filter(function(x){return x.familyId===f.id}),rem=d.rem.filter(function(x){return x.familyId===f.id}).sort(function(a,b){return a.date<b.date?1:-1});
-    var kids=d.riders.filter(function(x){return x.familyId===f.id});return{f:f,riders:kids,pays:pays,ords:ords,rem:rem,B:RLD.balance(f,pays,ords,S,kids)}}).sort(function(a,b){return a.f.name.localeCompare(b.f.name)})}
+    var kids=d.riders.filter(function(x){return x.familyId===f.id});return{f:f,riders:kids,pays:pays,ords:ords,rem:rem,ch:RLCharte.of(d.chartes,f.id),B:RLD.balance(f,pays,ords,S,kids)}}).sort(function(a,b){return a.f.name.localeCompare(b.f.name)})}
   function pCrm(p){return loadAll().then(function(d){var rows=famRows(d),filter='all',q='',grp='all';
     // the group (crew) of each family = the crews of its riders
     var ORD=['AlleyOop','Benihana','Caballerial','Disaster'];function crews(r){var c=[];r.riders.forEach(function(x){var k=x.crew||'';if(c.indexOf(k)<0)c.push(k)});return c.sort(function(a,b){return(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)||a.localeCompare(b)})}
     var GR=ORD.slice();rows.forEach(function(r){crews(r).forEach(function(k){if(GR.indexOf(k)<0)GR.push(k)})});GR.sort(function(a,b){return(ORD.indexOf(a)+1||99)-(ORD.indexOf(b)+1||99)||a.localeCompare(b)});
-    var T={due:sum(rows,function(r){return r.B.due}),paid:sum(rows,function(r){return r.B.paid}),left:sum(rows,function(r){return Math.max(0,r.B.left)}),late:rows.filter(function(r){return r.B.left>0}).length};
-    p.innerHTML='<div class="stats"><div class="stat"><span>Adhérent·es</span><b>'+rows.length+' familles · '+d.riders.length+' riders</b></div><div class="stat"><span>Attendu sur la saison</span><b>'+eur(T.due)+'</b></div><div class="stat"><span>Encaissé</span><b class="ok">'+eur(T.paid)+'</b></div><div class="stat"><span>Reste à encaisser</span><b class="due">'+eur(T.left)+'</b><span>'+T.late+' famille(s)</span></div></div>'+
-      '<div class="tools"><input type="search" id="cq" placeholder="Chercher un rider, une famille, un e-mail, un téléphone…"><select id="cf" style="width:auto"><option value="all">Toutes</option><option value="late">Reste à payer</option><option value="ok">À jour</option></select>'+
+    var T={due:sum(rows,function(r){return r.B.due}),paid:sum(rows,function(r){return r.B.paid}),left:sum(rows,function(r){return Math.max(0,r.B.left)}),late:rows.filter(function(r){return r.B.left>0}).length,signed:rows.filter(function(r){return r.ch}).length};
+    p.innerHTML='<div class="stats"><div class="stat"><span>Adhérent·es</span><b>'+rows.length+' familles · '+d.riders.length+' riders</b></div><div class="stat"><span>Attendu sur la saison</span><b>'+eur(T.due)+'</b></div><div class="stat"><span>Encaissé</span><b class="ok">'+eur(T.paid)+'</b></div><div class="stat"><span>Reste à encaisser</span><b class="due">'+eur(T.left)+'</b><span>'+T.late+' famille(s)</span></div><div class="stat"><span>Charte signée ('+esc(RLCharte.label)+')</span><b class="'+(T.signed===rows.length?'ok':'warn')+'">'+T.signed+' / '+rows.length+' familles</b><span>'+(rows.length-T.signed)+' à signer</span></div></div>'+
+      '<div class="tools"><input type="search" id="cq" placeholder="Chercher un rider, une famille, un e-mail, un téléphone…"><select id="cf" style="width:auto"><option value="all">Toutes</option><option value="late">Reste à payer</option><option value="ok">À jour</option><option value="nosign">Charte à signer</option><option value="signed">Charte signée</option></select>'+
       '<select id="cg" style="width:auto"><option value="all">Tous les groupes</option>'+GR.map(function(k){return'<option value="'+esc(k)+'">'+(k?esc(k):'Sans groupe')+'</option>'}).join('')+'</select>'+
-      '<button class="btn primary" id="cadd">+ Famille</button><button class="btn" id="cimp">Importer un CSV</button><button class="btn pink" id="crel">Relancer tous les impayés</button></div><div class="card scroll" id="ct"></div>';
+      '<button class="btn primary" id="cadd">+ Famille</button><button class="btn" id="cimp">Importer un CSV</button><button class="btn pink" id="crel">Relancer tous les impayés</button><button class="btn pink" id="cchr">Relancer les chartes à signer</button></div><div class="card scroll" id="ct"></div>';
     // one line per rider (a family without rider keeps one line); the money is the family's, shown on each of its riders
     function lines(){var l=[];rows.forEach(function(r){if(!r.riders.length)l.push({r:r,k:null});r.riders.forEach(function(k){l.push({r:r,k:k})})});
       return l.sort(function(a,b){var ga=a.k?a.k.crew||'':'',gb=b.k?b.k.crew||'':'';return(ORD.indexOf(ga)+1||99)-(ORD.indexOf(gb)+1||99)||ga.localeCompare(gb)||(a.k?a.k.firstName:'').localeCompare(b.k?b.k.firstName:'','fr')})}
-    function draw(){var list=lines().filter(function(x){var r=x.r,k=x.k;if(filter==='late'&&r.B.left<=0)return false;if(filter==='ok'&&r.B.left>0)return false;if(grp!=='all'&&(k?k.crew||'':'')!==grp)return false;if(!q)return true;
+    function draw(){var list=lines().filter(function(x){var r=x.r,k=x.k;if(filter==='late'&&r.B.left<=0)return false;if(filter==='ok'&&r.B.left>0)return false;if(filter==='nosign'&&r.ch)return false;if(filter==='signed'&&!r.ch)return false;if(grp!=='all'&&(k?k.crew||'':'')!==grp)return false;if(!q)return true;
         var h=(r.f.name+' '+(r.f.emails||[]).join(' ')+' '+(r.f.phone||'')+' '+(k?k.firstName+' '+k.lastName:'')).toLowerCase();return h.indexOf(q)>=0});
       // one line per rider, the riders of a family side by side; the family's money is shown once for the whole family
       var fams=[],byF={};list.forEach(function(x){var id=x.r.f.id;if(!byF[id]){byF[id]={r:x.r,l:[]};fams.push(byF[id])}byF[id].l.push(x)});
@@ -253,12 +326,13 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
           '<td class="num">'+(k&&k.plan!=null&&k.plan!==''?eur(RLD.riderPrice(k,S))+(k.price!=null&&k.price!==''?'<br><span class="muted" style="font-size:.75rem">prix convenu</span>':k.startDate?'<br><span class="muted" style="font-size:.75rem">au lieu de '+eur(k.plan)+'</span>':''):eur(r.B.plan))+'</td>'+
           '<td>'+(k?'<button class="btn small" data-rider="'+k.id+'">Rider</button>':'')+'</td>'+
           (top?'<td rowspan="'+n+'" class="fcell">'+esc(r.f.name)+(r.f.status==='en attente'?' <span class="tag warn">à valider</span>':'')+'<br><span class="muted" style="font-size:.8rem">'+esc(r.f.phone||'')+(r.riders.length>1?' · '+r.riders.length+' riders':'')+'</span></td>'+
+          '<td rowspan="'+n+'" class="fcell" style="white-space:nowrap">'+(r.ch?'<span class="tag yes" title="Signée par '+esc(r.ch.signer)+'">✓ Signée</span><br><span class="muted" style="font-size:.8rem">'+fd(r.ch.date)+'</span>':'<span class="tag no">À signer</span>'+(wa(r.f.phone)?'<br><a style="font-size:.8rem" href="'+wa(r.f.phone)+'?text='+encodeURIComponent(chMsg(r))+'" target="_blank" rel="noopener">Rappel WhatsApp</a>':''))+'</td>'+
           '<td rowspan="'+n+'" class="num fcell">'+eur(r.B.due)+'</td><td rowspan="'+n+'" class="num ok fcell">'+eur(r.B.paid)+'</td>'+
           '<td rowspan="'+n+'" class="num fcell '+(r.B.left>0?'due':'ok')+'"><b>'+(r.B.left>0?eur(r.B.left):'À jour')+'</b></td><td rowspan="'+n+'" class="muted fcell">'+(r.rem[0]?fd(r.rem[0].date):'—')+'</td>'+
           '<td rowspan="'+n+'" class="num fcell" style="white-space:nowrap">'+(r.f.status==='en attente'?'<button class="btn small primary" data-ok="'+r.f.id+'">Valider</button> ':'')+'<button class="btn small" data-open="'+r.f.id+'">Famille</button> '+
             (wa(r.f.phone)?'<a class="btn small" style="text-decoration:none" href="'+wa(r.f.phone)+'" target="_blank" rel="noopener" title="WhatsApp : '+esc(r.f.phone)+'">WhatsApp</a> ':'')+(r.B.left>0?'<button class="btn small pink" data-rel="'+r.f.id+'">Relancer</button>':'')+'</td>':'')+'</tr>'})});
-      document.getElementById('ct').innerHTML='<table class="tbl fam"><tr><th>Groupe</th><th>Rider</th><th class="num">Formule</th><th></th><th>Famille</th><th class="num">Dû (famille)</th><th class="num">Payé</th><th class="num">Reste</th><th>Dernière relance</th><th></th></tr>'+
-        (html||'<tr><td colspan="10" class="muted">Personne.</td></tr>')+'</table>';
+      document.getElementById('ct').innerHTML='<table class="tbl fam"><tr><th>Groupe</th><th>Rider</th><th class="num">Formule</th><th></th><th>Famille</th><th>Charte</th><th class="num">Dû (famille)</th><th class="num">Payé</th><th class="num">Reste</th><th>Dernière relance</th><th></th></tr>'+
+        (html||'<tr><td colspan="11" class="muted">Personne.</td></tr>')+'</table>';
       [].forEach.call(p.querySelectorAll('[data-rider]'),function(b){b.onclick=function(){var k=d.riders.filter(function(y){return y.id===b.dataset.rider})[0];if(k)riderForm(k,true,function(){go('crm')})}});
       [].forEach.call(p.querySelectorAll('[data-open]'),function(b){b.onclick=function(){famForm(rows.filter(function(r){return r.f.id===b.dataset.open})[0])}});
       [].forEach.call(p.querySelectorAll('[data-ok]'),function(b){b.onclick=function(){validate(rows.filter(function(r){return r.f.id===b.dataset.ok})[0])}});
@@ -266,7 +340,13 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
     if(!document.getElementById('cq'))return;document.getElementById('cq').oninput=function(e){q=e.target.value.toLowerCase().trim();draw()};document.getElementById('cf').onchange=function(e){filter=e.target.value;draw()};document.getElementById('cg').onchange=function(e){grp=e.target.value;draw()};
     document.getElementById('cadd').onclick=function(){famForm(null)};document.getElementById('cimp').onclick=importMembers;
     document.getElementById('crel').onclick=function(){var late=rows.filter(function(r){return r.B.left>0&&(r.f.emails||[]).length});if(!late.length){toast('Personne à relancer');return}if(confirm('Envoyer une relance à '+late.length+' famille(s) ?'))remind(late).then(function(){go('crm')})};
+    document.getElementById('cchr').onclick=function(){var l=rows.filter(function(r){return!r.ch&&(r.f.emails||[]).length});if(!l.length){toast('Toutes les familles ont signé 🎉');return}if(confirm('Envoyer un rappel de charte par e-mail à '+l.length+' famille(s) ?'))chRemind(l)};
     draw()})}
+  // the friendly reminder to sign the charter (WhatsApp text and e-mail)
+  function chMsg(r){var kids=r.riders.map(function(x){return x.firstName}).join(', ');return'Hello ! 🛹 Petit rappel du Roulettes Club : la charte des riders est à signer en ligne avant le prochain cours'+(kids?' de '+kids:'')+'. Ça prend 5 minutes : https://roulettes.club/espace.html#charte (connexion avec l’adresse e-mail donnée à l’inscription). Sans charte signée, on ne peut plus accueillir les riders au cours. Merci et bonne ride ! 🤘'}
+  function chRemind(list){if(!S.mailUrl){toast('Ajoute l’adresse du script d’envoi dans Réglages');go('set');return Promise.resolve()}var sent=0;
+    return list.reduce(function(pr,r){return pr.then(function(){return fetch(S.mailUrl,{method:'POST',body:JSON.stringify({key:S.mailKey,to:r.f.emails.join(','),subject:'Roulettes · la charte des riders à signer',text:'Bonjour,\n\n'+chMsg(r).replace(/^Hello ! 🛹 /,'')+'\n\nL’équipe Roulettes'})}).then(function(x){return x.json()}).then(function(res){if(!res||!res.ok)throw new Error(res&&res.error||'envoi refusé');sent++})})},Promise.resolve())
+      .then(function(){toast(sent+' rappel(s) envoyé(s) depuis contact@roulettes.club')},function(e){fail(e);toast((sent?sent+' envoyé(s), puis ':'')+'erreur : '+e.message)})}
   // WhatsApp chat link from a parent's phone (French 06… numbers become +33 6…)
   function wa(ph){var n=String(ph||'').replace(/[^\d+]/g,'').replace(/^\+/,'').replace(/^00/,'');if(/^0\d{9}$/.test(n))n='33'+n.slice(1);return n.length>=10?'https://wa.me/'+n:''}
   // a registration made online: the club checks it, then it counts as a member
@@ -290,11 +370,12 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
         if(!r){RLD.add('families',data).then(function(){dlg.close();toast('Famille créée');go('crm')},fail);return}
         // the e-mails are copied on every record of the family: that is what lets the parents read them
         var ops=[{col:'families',id:f.id,op:'update',data:data}];r.riders.forEach(function(x){ops.push({col:'riders',id:x.id,op:'update',data:{emails:emails}})});r.pays.forEach(function(x){ops.push({col:'payments',id:x.id,op:'update',data:{emails:emails}})});r.ords.forEach(function(x){ops.push({col:'orders',id:x.id,op:'update',data:{emails:emails}})});
-        RLD.batch(ops).then(function(){dlg.close();toast('Famille enregistrée');go('crm')},fail)};
+        RLD.q('inscriptionFiles',[['familyId','==',f.id]]).then(function(fl){fl.forEach(function(x){if(x.kind==='charte')ops.push({col:'inscriptionFiles',id:x.id,op:'update',data:{emails:emails}})})},function(){})
+          .then(function(){return RLD.batch(ops)}).then(function(){dlg.close();toast('Famille enregistrée');go('crm')},fail)};
       if(!r)return;
       RLD.q('inscriptionFiles',[['familyId','==',f.id]]).then(function(fl){var box=b.querySelector('#files');if(!fl.length){box.remove();return}
         box.innerHTML='<h3>Dossiers d’inscription</h3>'+fl.map(function(x){var kid=r.riders.filter(function(k){return k.id===x.riderId})[0];
-          return'<div class="row" style="align-items:flex-start;margin-bottom:10px"><span class="tag">'+(x.kind==='charte'?'Charte signée par '+esc(x.signer||'')+' ('+esc(x.kids||'')+')':esc(kid?kid.firstName:'Rider'))+' · '+fd(x.date)+'</span>'+(x.photo?'<img src="'+x.photo+'" alt="Photo" style="width:90px;border-radius:10px">':'')+
+          return'<div class="row" style="align-items:flex-start;margin-bottom:10px"><span class="tag">'+(x.kind==='charte'?'Charte '+(x.version===RLCharte.version?esc(RLCharte.label):x.version?esc(x.version):'ancienne version')+' signée par '+esc(x.signer||'')+' ('+esc(x.kids||'')+')':esc(kid?kid.firstName:'Rider'))+' · '+fd(x.date)+'</span>'+(x.photo?'<img src="'+x.photo+'" alt="Photo" style="width:90px;border-radius:10px">':'')+
             (x.qf?(/^data:image/.test(x.qf)?'<img src="'+x.qf+'" alt="Attestation QF" style="width:140px;border-radius:6px;cursor:zoom-in" data-big>':'<button class="btn small" data-pdf="'+x.id+'">Attestation QF (PDF)</button>'):'')+(x.sign?'<img src="'+x.sign+'" alt="Signature" style="width:140px;border-radius:6px">':'')+'</div>'}).join('');
         [].forEach.call(box.querySelectorAll('[data-big]'),function(i){i.onclick=function(){var w=window.open();if(w)w.document.write('<img src="'+i.src+'" style="max-width:100%">')}});
         [].forEach.call(box.querySelectorAll('[data-pdf]'),function(x){x.onclick=function(){var d=fl.filter(function(q){return q.id===x.dataset.pdf})[0].qf,bin=atob(d.split(',')[1]),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);window.open(URL.createObjectURL(new Blob([a],{type:'application/pdf'})))}})},function(){var box=b.querySelector('#files');if(box)box.remove()});
@@ -496,7 +577,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 
   // ---------- start
   if(RLD.mode==='off'){main.innerHTML='<div class="gate"><img src="logo-roulettes.png?v=3" alt=""><h1>Mon espace</h1><p class="muted">L’espace adhérent·es arrive très bientôt.</p><p><a class="btn" href="./">Retour au village</a></p></div>';return}
-  RLD.onAuth(function(u){user=u;header();if(!u){tab=null;gate();return}settings().then(shell)});
+  RLD.onAuth(function(u){user=u;header();shell.ok=false;if(!u){tab=null;if(locked){locked=false;dlg.classList.remove('lock');document.getElementById('dlg-x').hidden=false;dlg.close()}gate();return}settings().then(shell)});
 })();
 </script>
 </body>

@@ -72,6 +72,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:4px;color:var(--cream)}
 .swatches button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px var(--cyan)}
 dialog{background:var(--night2);color:var(--cream);border:1px solid var(--line);border-radius:20px;padding:0;width:min(760px,96vw);max-height:92vh}
 dialog::backdrop{background:rgba(8,4,20,.75)}
+dialog.lock{width:min(900px,98vw)}dialog.lock::backdrop{background:rgba(8,4,20,.92);backdrop-filter:blur(6px)}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--night2);z-index:2}
 .db{padding:18px;overflow:auto}
 .sub{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
@@ -159,7 +160,15 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 
   // ---------- app shell
   var TABS_M=[['riders','Mes riders'],['charte','Charte'],['pay','Paiements'],['orders','Commandes']],TABS_A=[['crm','Adhérent·es'],['coach','Prof'],['bank','Banque'],['part','Partenaires'],['set','Réglages']];
-  function shell(){main.innerHTML=(RLD.mode==='demo'?'<p class="demo">Mode démo : données fictives, gardées seulement dans ce navigateur.</p>':'')+'<h1>Salut '+esc((user.name||'').split(' ')[0])+' !</h1><div class="tabs" role="tablist" id="tabs"></div><div id="panel"></div>';
+  // a parent whose family has not validated the current charter: a popup that cannot be closed, before anything else
+  var locked=false;
+  function gateCharte(){if(user.admin||!window.RLCharte)return Promise.resolve(false);
+    return Promise.all([mine(),myCharte()]).then(function(r){if(!r[0].fams.length||r[1])return false;
+      locked=true;open('Bienvenue ! Une dernière étape avant de rouler 🛹','<div id="chpop"></div>');document.getElementById('dlg-x').hidden=true;dlg.classList.add('lock');
+      return pCharte(document.getElementById('chpop')).then(function(){return true})},function(){return false})}
+  dlg.addEventListener('cancel',function(e){if(locked)e.preventDefault()});
+  function shell(){if(!shell.ok&&!user.admin){shell.ok=true;main.innerHTML='<p class="muted">Chargement…</p>';gateCharte().then(function(l){if(!l)shell()});return}
+    main.innerHTML=(RLD.mode==='demo'?'<p class="demo">Mode démo : données fictives, gardées seulement dans ce navigateur.</p>':'')+'<h1>Salut '+esc((user.name||'').split(' ')[0])+' !</h1><div class="tabs" role="tablist" id="tabs"></div><div id="panel"></div>';
     var tb=document.getElementById('tabs'),list=TABS_M.slice();if(user.admin)list=list.concat([['|']],TABS_A);
     tb.innerHTML=list.map(function(x){return x[0]==='|'?'<span class="sep"></span>':'<button role="tab" data-t="'+x[0]+'" aria-selected="false">'+x[1]+'</button>'}).join('');
     [].forEach.call(tb.querySelectorAll('[data-t]'),function(b){b.onclick=function(){go(b.dataset.t)}});
@@ -211,6 +220,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
       '<h2>3. Je valide</h2><label class="f">Prénom et nom du parent / représentant·e légal·e<input name="signer" autocomplete="name" value="'+esc(done?done.signer:(user.name&&user.name!==user.email?user.name:''))+'"></label>'+
       '<label class="chk"><input type="checkbox" name="ok"> <span>J’ai lu et j’accepte la charte des riders ('+esc(C.label)+'). Les informations de la fiche sont exactes et je préviens le club si elles changent. En cas d’urgence, j’autorise l’encadrante à appeler les secours et à faire prendre en charge mon enfant par eux, en me prévenant au plus vite.</span></label>'+
       '<p class="due" id="cherr" role="alert" hidden></p><div class="row"><button class="btn primary" type="submit">'+(done?'Valider à nouveau':'Valider la charte')+'</button></div></form></div>';
+    if(locked){p.insertAdjacentHTML('beforeend','<p class="muted" style="text-align:center;margin:14px 0 0">Pas le bon compte ? <button type="button" class="btn small ghost" id="chout">Se déconnecter</button></p>');document.getElementById('chout').onclick=function(){RLD.signOut()}}
     var f=document.getElementById('chf'),err=document.getElementById('cherr');
     function bad(m,el){err.textContent=m;err.hidden=false;if(el&&el.focus)el.focus();else err.scrollIntoView({block:'center'})}
     function radio(n){var x=f.querySelector('[name="'+n+'"]:checked');return x?x.value==='1':null}
@@ -231,7 +241,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
       // the validated copy first (it is the proof: who, which account, when, which version), then the rider sheets and the people allowed to pick up
       RLD.add('inscriptionFiles',file).then(function(){var ops=rows.map(function(x){var data={birthDate:x.birthDate,emergency:x.emergency,leaveAlone:x.leaveAlone,allergies:x.allergies,medical:x.medical,infos:'',imageGroup:x.imageGroup,imageRights:x.imageRights};if('schoolPickup' in x)data.schoolPickup=x.schoolPickup;return{col:'riders',id:x.id,op:'update',data:data}});
           ops.push({col:'families',id:fam.id,op:'update',data:{pickup:pick}});return RLD.batch(ops)})
-        .then(function(){toast('Charte validée, merci '+signer.split(' ')[0]+' ! 🤘');tab='charte';shell()},function(x){btn.disabled=false;btn.textContent='Valider la charte';fail(x);bad('L’enregistrement n’a pas marché. Réessayez, ou écrivez-nous à contact@roulettes.club.')})}})}
+        .then(function(){toast('Charte validée, merci '+signer.split(' ')[0]+' ! 🤘');if(locked){locked=false;dlg.classList.remove('lock');document.getElementById('dlg-x').hidden=false;dlg.close();tab=null;shell();return}tab='charte';shell()},function(x){btn.disabled=false;btn.textContent='Valider la charte';fail(x);bad('L’enregistrement n’a pas marché. Réessayez, ou écrivez-nous à contact@roulettes.club.')})}})}
   function riderForm(r,admin,done,famId,emails){r=r||{};var crews=(S.crews||CREWS);
     open(r.id?'Fiche de '+r.firstName:'Nouveau rider','<form id="rf"><div class="form2">'+
       '<label class="f">Prénom<input name="firstName" required value="'+esc(r.firstName)+'"></label><label class="f">Nom<input name="lastName" value="'+esc(r.lastName)+'"></label>'+
@@ -567,7 +577,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 
   // ---------- start
   if(RLD.mode==='off'){main.innerHTML='<div class="gate"><img src="logo-roulettes.png?v=3" alt=""><h1>Mon espace</h1><p class="muted">L’espace adhérent·es arrive très bientôt.</p><p><a class="btn" href="./">Retour au village</a></p></div>';return}
-  RLD.onAuth(function(u){user=u;header();if(!u){tab=null;gate();return}settings().then(shell)});
+  RLD.onAuth(function(u){user=u;header();shell.ok=false;if(!u){tab=null;if(locked){locked=false;dlg.classList.remove('lock');document.getElementById('dlg-x').hidden=false;dlg.close()}gate();return}settings().then(shell)});
 })();
 </script>
 </body>

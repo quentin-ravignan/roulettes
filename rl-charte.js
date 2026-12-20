@@ -30,7 +30,7 @@
     '<li>Le club encadre votre enfant <b>pendant le cours</b> : de l’heure de début à l’heure de fin, et pour le cours de 16h30 dès sa prise en charge à l’école. Avant et après, votre enfant est sous la responsabilité de ses parents.</li>'+
     '<li><b>À l’arrivée (18h)</b> : on arrive à l’heure, protections mises, et l’adulte reste jusqu’à ce que Laurène ait accueilli l’enfant. Un rider en retard n’est pas attendu : il rejoint le groupe là où il en est.</li>'+
     '<li><b>À la sortie</b> : merci d’être là à l’heure pile, Laurène enchaîne souvent avec le groupe suivant. Votre enfant repart seulement avec une personne autorisée (jusqu’à 3, déclarées dans Mon espace), ou seul s’il en a l’autorisation écrite. Si Laurène ne connaît pas la personne, elle peut lui demander une pièce d’identité.</li>'+
-    '<li><b>En cas de retard</b> : Laurène reste avec votre enfant et vous appelle. Au-delà de 10 minutes, une participation de 10 € est demandée, à régler au cours suivant.</li>'+
+    '<li><b>En cas de retard</b> : Laurène reste avec votre enfant et vous appelle. Au-delà de 10 minutes, une participation de 5 € est demandée, à régler au cours suivant.</li>'+
     '<li><b>Entre deux cours</b> : accueil possible de 17h30 à 18h, sur demande au moins la veille, pour 10 €.</li></ul>'+
   '<h3>4. 📩 On prévient au moins 3 h avant</h3><ul>'+
     '<li>Absence, retard, autre personne qui vient chercher l’enfant, changement d’organisation : un message privé WhatsApp à Laurène au '+tel+', <b>au moins 3 heures avant le cours</b>. Pour le cours de 16h30, c’est ce qui lui évite d’attendre votre enfant devant l’école.</li></ul>'+
@@ -58,8 +58,8 @@
     '<li>Tarif annuel selon le quotient familial : 390 € (T1 à T4), 450 € (T5 à T7), 490 € (T8 à T10), plus 20 € d’adhésion à l’association.</li>'+
     '<li>Réglé selon la formule choisie à l’inscription (virement, chèque, espèces ou Pass’Sport). Arrivée en cours d’année : prix au prorata des semaines restantes. Vous suivez tout dans Mon espace.</li></ul>'+
   '<h3>12. 🛡️ L’assurance</h3><ul>'+
-    '<li>Le club est assuré en responsabilité civile pour ses cours.</li>'+
-    '<li>Nous vous conseillons une assurance individuelle accident qui couvre les blessures de votre enfant pendant ses activités extrascolaires (souvent incluse dans l’assurance scolaire « extrascolaire »). Pensez à vérifier qu’elle couvre le skate.</li></ul>'+
+    '<li>Tous les adhérent·es sont assuré·es par le club pendant les cours, y compris pour leurs blessures en cas de chute. Le club est aussi assuré en responsabilité civile.</li>'+
+    '<li>Le détail des garanties est disponible sur simple demande, et chaque famille peut, si elle le souhaite, souscrire des garanties complémentaires.</li></ul>'+
   '<h3>13. 🔒 Vos données</h3><ul>'+
     '<li>Les informations de la fiche (santé, contacts, personnes autorisées) servent uniquement à la sécurité de votre enfant pendant les cours. Seuls Laurène et le bureau du club y ont accès, elles ne sont jamais partagées, et les informations de santé sont effacées à la fin de la saison.</li>'+
     '<li>Vous pouvez les consulter et les corriger à tout moment dans Mon espace, ou nous écrire à <a href="mailto:contact@roulettes.club">contact@roulettes.club</a>.</li></ul>'+

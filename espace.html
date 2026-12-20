@@ -87,10 +87,8 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
 .ch-text{line-height:1.6;max-height:420px;overflow:auto;background:var(--night);border-radius:14px;padding:14px 18px}.ch-text h3{color:var(--yellow);margin:16px 0 4px;font-size:1.05rem}.ch-text ul{margin:0;padding-left:20px}.ch-text a{color:var(--cyan)}
 .ch-kid{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}.ch-kid legend{padding:0 6px;font-weight:700}
 .ch-q{margin:6px 0 10px}.ch-q>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}.ch-q label{display:inline-flex;gap:6px;align-items:center;margin-right:16px}
+.ch-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:4px}.ch-grid .ch-q{margin:4px 0}@media (max-width:640px){.ch-grid{grid-template-columns:1fr}}
 .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0}.chk input{margin-top:4px}
-.sign-wrap{position:relative;border:1.5px solid var(--line);border-radius:12px;background:var(--night);height:180px;touch-action:none;margin:8px 0}.sign-wrap canvas{width:100%;height:100%;display:block;border-radius:12px;cursor:crosshair}
-.sign-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}.sign-hint[hidden]{display:none}
-.sign-clear{position:absolute;top:8px;right:8px;font:inherit;font-size:.85rem;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
 .tag.no{background:rgba(255,80,110,.15);border-color:#ff506e;color:#ff8aa0}.tag.yes{background:rgba(63,209,122,.15);border-color:#3fd17a;color:#7be3a5}
 </style>
 </head>
@@ -191,64 +189,49 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
     [].forEach.call(p.querySelectorAll('[data-edit]'),function(b){b.onclick=function(){riderForm(d.riders.filter(function(r){return r.id===b.dataset.edit})[0],false,function(){go('riders')})}});
     [].forEach.call(p.querySelectorAll('[data-look]'),function(b){b.onclick=function(){lookForm(d.riders.filter(function(r){return r.id===b.dataset.look})[0])}})})}
   function noFamily(){return'<div class="card"><h2>Aucun rider relié à ton compte</h2><p>L’adresse <b>'+esc(user.email)+'</b> n’est pas encore rattachée à une famille du club. Écris-nous et on la relie à ton inscription.</p><p><a class="btn primary" href="mailto:contact@roulettes.club?subject=Mon%20espace%20Roulettes&body=Bonjour%2C%20pouvez-vous%20relier%20mon%20adresse%20'+encodeURIComponent(user.email)+'%20%C3%A0%20mon%20inscription%20%3F">Écrire au club</a></p></div>'}
-  // ---------- parent: the riders' charter, filled in and signed online (one signature for the whole family)
+  // ---------- parent: the riders' charter, filled in and validated online (a ticked box + the button, no drawn signature)
   function pCharte(p){return Promise.all([mine(),myCharte()]).then(function(r){var d=r[0],done=r[1],C=window.RLCharte;
     if(!d.fams.length||!d.riders.length){p.innerHTML=noFamily();return}
     var fam=d.fams[0],kids=d.riders.filter(function(k){return k.familyId===fam.id});if(!kids.length)kids=d.riders;
-    var head=done?'<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✅ Charte signée, merci !</h2><p style="margin:0">Signée le '+fd(done.date)+' par '+esc(done.signer)+' pour '+esc(done.kids)+' ('+esc(C.label)+'). Une info a changé ? Modifiez le formulaire ci-dessous et signez à nouveau.</p></div>':
-      '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✍️ La charte des riders</h2><p style="margin:0">Lisez-la (idéalement avec votre enfant), remplissez la fiche de chaque rider, puis signez en bas. <b>Sans charte signée, on ne peut pas accueillir votre enfant au cours.</b></p></div>';
-    function yn(name,v,yes,no){return'<label><input type="radio" name="'+name+'" value="1"'+(v===true?' checked':'')+' required> '+yes+'</label><label><input type="radio" name="'+name+'" value="0"'+(v===false?' checked':'')+'> '+no+'</label>'}
+    var head=done?'<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✅ Charte validée, merci !</h2><p style="margin:0">Validée le '+fd(done.date)+' par '+esc(done.signer)+' pour '+esc(done.kids)+' ('+esc(C.label)+'). Une info a changé ? Corrigez-la ci-dessous et validez à nouveau.</p></div>':
+      '<div class="card" style="margin-bottom:14px"><h2 style="margin-top:0">✍️ La charte des riders</h2><p style="margin:0">3 étapes, 5 minutes : lisez la charte, remplissez la fiche, validez. <b>Sans charte validée, on ne peut pas accueillir votre enfant au cours.</b></p></div>';
+    function yn(name,v,yes,no){return'<label><input type="radio" name="'+name+'" value="1"'+(v===true?' checked':'')+'> '+(yes||'Oui')+'</label><label><input type="radio" name="'+name+'" value="0"'+(v===false?' checked':'')+'> '+(no||'Non')+'</label>'}
+    function q(label,name,v){return'<div class="ch-q"><span>'+label+'</span>'+yn(name,v)+'</div>'}
     var pk=fam.pickup||[];
-    p.innerHTML=head+'<div class="card"><details'+(done?'':' open')+'><summary style="cursor:pointer;font-weight:700">Lire la charte ('+esc(C.label)+')</summary><div class="ch-text" style="margin-top:10px">'+C.html+'</div></details>'+
-      '<form id="chf" novalidate><h2 style="margin-top:22px">La fiche de chaque rider</h2>'+kids.map(function(k,i){var school=C.school.indexOf(k.crew)>=0;
-        return'<fieldset class="ch-kid"><legend>🛹 '+esc(k.firstName+' '+(k.lastName||''))+(k.crew?' · '+esc(k.crew):'')+'</legend><div class="form2">'+
-          '<label class="f">Date de naissance *<input type="date" name="b'+i+'" value="'+esc(k.birthDate||'')+'" required></label>'+
-          '<label class="f">Personne à prévenir en urgence (nom, lien, téléphone) *<input name="e'+i+'" value="'+esc(k.emergency||'')+'" required placeholder="Ex. Awa Diallo, maman, 06 12 34 56 78"></label></div>'+
-          '<div class="ch-q"><span>À la fin du cours, mon enfant peut partir seul *</span>'+yn('a'+i,k.leaveAlone,'Oui, je l’autorise','Non, une personne autorisée vient le chercher')+'</div>'+
-          (school?'<div class="ch-q"><span>Cours de 16h30 : Laurène récupère mon enfant à la sortie de l’école *</span>'+yn('s'+i,k.schoolPickup,'Oui, je l’autorise (et je préviens l’école)','Non, je l’amène moi-même au spot')+'</div>':'')+
-          '<label class="f">Allergies (alimentaires, médicamenteuses…)<input name="al'+i+'" value="'+esc(k.allergies||'')+'" placeholder="Aucune"></label>'+
-          '<label class="f">Problèmes de santé ou précautions à connaître<textarea name="m'+i+'" placeholder="Asthme, traitement, lunettes…">'+esc(k.medical||'')+'</textarea></label>'+
-          '<label class="f">Autres infos utiles en cas de problème<input name="in'+i+'" value="'+esc(k.infos||'')+'"></label>'+
-          '<div class="ch-q"><span>📸 Photos et vidéos de mon enfant pendant les cours *</span>'+
-            '<div>Dans le groupe WhatsApp des familles : '+yn('g'+i,k.imageGroup,'Oui','Non')+'</div><div>Sur le site et les réseaux du club : '+yn('w'+i,k.imageGroup==null&&!k.imageRights?undefined:!!k.imageRights,'Oui','Non')+'</div></div></fieldset>'}).join('')+
-      '<fieldset class="pk"><legend>👥 Personnes autorisées à venir chercher les enfants (au moins une, vous compris si vous venez vous-même)</legend>'+[0,1,2].map(function(i){var q=pk[i]||{};return'<div class="pkrow"><input name="pk'+i+'f" placeholder="Prénom" value="'+esc(q.first)+'"><input name="pk'+i+'l" placeholder="Nom" value="'+esc(q.last)+'"><input name="pk'+i+'p" type="tel" placeholder="Téléphone" value="'+esc(q.phone)+'"><input name="pk'+i+'r" placeholder="Lien : maman, nounou, grand-père…" value="'+esc(q.rel)+'"></div>'}).join('')+'</fieldset>'+
-      '<h2>Je signe</h2><label class="f">Prénom et nom du parent / représentant·e légal·e *<input name="signer" required autocomplete="name" value="'+esc(done?done.signer:(user.name&&user.name!==user.email?user.name:''))+'"></label>'+
-      '<label class="chk"><input type="checkbox" name="ok"> <span>J’ai lu la charte des riders ('+esc(C.label)+') et je l’accepte. Nous nous engageons, mon enfant et moi, à la respecter. *</span></label>'+
-      '<label class="chk"><input type="checkbox" name="urg"> <span>En cas d’urgence, j’autorise l’encadrante à prendre les mesures nécessaires (appel des secours, prise en charge par les secours vers l’hôpital), en me prévenant au plus vite. *</span></label>'+
-      '<label class="chk"><input type="checkbox" name="exact"> <span>Les informations de cette fiche sont exactes, et je préviens le club si elles changent. *</span></label>'+
-      '<div class="sign-wrap"><canvas id="chpad" aria-label="Zone de signature"></canvas><span class="sign-hint" id="chhint">Signez ici avec la souris ou le doigt</span><button type="button" class="sign-clear" id="chclear">Effacer</button></div>'+
-      '<p class="due" id="cherr" role="alert" hidden></p><div class="row"><button class="btn primary" type="submit">'+(done?'Signer à nouveau':'Signer la charte')+'</button></div></form></div>';
-    // signature pad
-    var pad=document.getElementById('chpad'),pc=pad.getContext('2d'),drawn=false,down=false,hint=document.getElementById('chhint');
-    function fit(){var rc=pad.getBoundingClientRect();if(!rc.width)return;pad.width=rc.width*2;pad.height=rc.height*2;pc.setTransform(2,0,0,2,0,0);pc.lineWidth=2.5;pc.lineCap='round';pc.lineJoin='round';pc.strokeStyle='#fbf4e6';drawn=false;hint.hidden=false}
-    function pos(e){var rc=pad.getBoundingClientRect();return[e.clientX-rc.left,e.clientY-rc.top]}
-    pad.addEventListener('pointerdown',function(e){down=true;pad.setPointerCapture(e.pointerId);var q=pos(e);pc.beginPath();pc.moveTo(q[0],q[1])});
-    pad.addEventListener('pointermove',function(e){if(!down)return;var q=pos(e);pc.lineTo(q[0],q[1]);pc.stroke();drawn=true;hint.hidden=true});
-    pad.addEventListener('pointerup',function(){down=false});document.getElementById('chclear').onclick=fit;setTimeout(fit,30);
+    p.innerHTML=head+'<div class="card"><h2 style="margin-top:0">1. Je lis la charte</h2><details'+(done?'':' open')+'><summary style="cursor:pointer;font-weight:700">La charte des riders ('+esc(C.label)+')</summary><div class="ch-text" style="margin-top:10px">'+C.html+'</div></details>'+
+      '<form id="chf" novalidate><h2 style="margin-top:22px">2. Je remplis la fiche</h2>'+kids.map(function(k,i){var school=C.school.indexOf(k.crew)>=0,photo=k.imageGroup==null&&!k.imageRights?undefined:!!k.imageRights;
+        return'<fieldset class="ch-kid"><legend>🛹 '+esc(k.firstName+' '+(k.lastName||''))+(k.crew?' · '+esc(k.crew):'')+'</legend>'+
+          '<div class="form2"><label class="f">Date de naissance<input type="date" name="b'+i+'" value="'+esc(k.birthDate||'')+'"></label>'+
+          '<label class="f">En cas d’urgence, on appelle (nom, lien, téléphone)<input name="e'+i+'" value="'+esc(k.emergency||'')+'" placeholder="Awa Diallo, maman, 06 12 34 56 78"></label>'+
+          '<label class="f">Allergies<input name="al'+i+'" value="'+esc(k.allergies||'')+'" placeholder="Aucune"></label>'+
+          '<label class="f">Santé, précautions, autres infos utiles<input name="m'+i+'" value="'+esc([k.medical,k.infos].filter(Boolean).join(' · '))+'" placeholder="Asthme, traitement, lunettes…"></label></div>'+
+          '<div class="ch-grid">'+q('Peut partir seul à la fin du cours','a'+i,k.leaveAlone)+(school?q('Laurène le récupère à l’école (16h30)','s'+i,k.schoolPickup):'')+
+          q('📸 Photos dans le groupe WhatsApp des familles','g'+i,k.imageGroup)+q('📸 Photos sur le site et les réseaux du club','w'+i,photo)+'</div></fieldset>'}).join('')+
+      '<fieldset class="pk"><legend>👥 Qui peut venir chercher '+(kids.length>1?'les enfants':'votre enfant')+' ? (vous compris si vous venez vous-même)</legend>'+[0,1,2].map(function(i){var x=pk[i]||{};return'<div class="pkrow"><input name="pk'+i+'f" placeholder="Prénom" value="'+esc(x.first)+'"><input name="pk'+i+'l" placeholder="Nom" value="'+esc(x.last)+'"><input name="pk'+i+'p" type="tel" placeholder="Téléphone" value="'+esc(x.phone)+'"><input name="pk'+i+'r" placeholder="Lien : maman, nounou, grand-père…" value="'+esc(x.rel)+'"></div>'}).join('')+'</fieldset>'+
+      '<h2>3. Je valide</h2><label class="f">Prénom et nom du parent / représentant·e légal·e<input name="signer" autocomplete="name" value="'+esc(done?done.signer:(user.name&&user.name!==user.email?user.name:''))+'"></label>'+
+      '<label class="chk"><input type="checkbox" name="ok"> <span>J’ai lu et j’accepte la charte des riders ('+esc(C.label)+'). Les informations de la fiche sont exactes et je préviens le club si elles changent. En cas d’urgence, j’autorise l’encadrante à appeler les secours et à faire prendre en charge mon enfant par eux, en me prévenant au plus vite.</span></label>'+
+      '<p class="due" id="cherr" role="alert" hidden></p><div class="row"><button class="btn primary" type="submit">'+(done?'Valider à nouveau':'Valider la charte')+'</button></div></form></div>';
     var f=document.getElementById('chf'),err=document.getElementById('cherr');
     function bad(m,el){err.textContent=m;err.hidden=false;if(el&&el.focus)el.focus();else err.scrollIntoView({block:'center'})}
     function radio(n){var x=f.querySelector('[name="'+n+'"]:checked');return x?x.value==='1':null}
     f.onsubmit=function(e){e.preventDefault();err.hidden=true;var rows=[];
-      for(var i=0;i<kids.length;i++){var k=kids[i],nm=k.firstName,row={id:k.id,name:(k.firstName+' '+(k.lastName||'')).trim(),birthDate:val(f,'[name=b'+i+']'),emergency:val(f,'[name=e'+i+']'),leaveAlone:radio('a'+i),allergies:val(f,'[name=al'+i+']'),medical:val(f,'[name=m'+i+']'),infos:val(f,'[name=in'+i+']'),imageGroup:radio('g'+i),imageRights:radio('w'+i)};
+      for(var i=0;i<kids.length;i++){var k=kids[i],nm=k.firstName,row={id:k.id,name:(k.firstName+' '+(k.lastName||'')).trim(),birthDate:val(f,'[name=b'+i+']'),emergency:val(f,'[name=e'+i+']'),leaveAlone:radio('a'+i),allergies:val(f,'[name=al'+i+']'),medical:val(f,'[name=m'+i+']'),infos:'',imageGroup:radio('g'+i),imageRights:radio('w'+i)};
         if(C.school.indexOf(k.crew)>=0)row.schoolPickup=radio('s'+i);
         if(!row.birthDate)return bad('Indiquez la date de naissance de '+nm+'.',f.querySelector('[name=b'+i+']'));
-        if(row.emergency.replace(/\D/g,'').length<8)return bad('Indiquez la personne à prévenir en urgence pour '+nm+', avec son téléphone.',f.querySelector('[name=e'+i+']'));
-        if(row.leaveAlone==null)return bad('Dites-nous si '+nm+' peut partir seul à la fin du cours.');
-        if('schoolPickup' in row&&row.schoolPickup==null)return bad('Dites-nous si Laurène peut récupérer '+nm+' à l’école.');
-        if(row.imageGroup==null||row.imageRights==null)return bad('Faites votre choix pour les photos et vidéos de '+nm+'.');
+        if(row.emergency.replace(/\D/g,'').length<8)return bad('Indiquez qui appeler en urgence pour '+nm+', avec son téléphone.',f.querySelector('[name=e'+i+']'));
+        if(row.leaveAlone==null||('schoolPickup' in row&&row.schoolPickup==null)||row.imageGroup==null||row.imageRights==null)return bad('Répondez oui ou non à chaque question pour '+nm+'.');
         rows.push(row)}
-      var pick=[0,1,2].map(function(i){return{first:val(f,'[name=pk'+i+'f]'),last:val(f,'[name=pk'+i+'l]'),phone:val(f,'[name=pk'+i+'p]'),rel:val(f,'[name=pk'+i+'r]')}}).filter(function(q){return q.first||q.last||q.phone});
-      if(pick.some(function(q){return!q.first||!q.last||q.phone.replace(/\D/g,'').length<8}))return bad('Pour chaque personne autorisée, indiquez le prénom, le nom et le téléphone.',f.querySelector('[name=pk0f]'));
-      if(!pick.length&&rows.some(function(x){return!x.leaveAlone}))return bad('Indiquez au moins une personne autorisée à venir chercher votre enfant, avec son téléphone.',f.querySelector('[name=pk0f]'));
+      var pick=[0,1,2].map(function(i){return{first:val(f,'[name=pk'+i+'f]'),last:val(f,'[name=pk'+i+'l]'),phone:val(f,'[name=pk'+i+'p]'),rel:val(f,'[name=pk'+i+'r]')}}).filter(function(x){return x.first||x.last||x.phone});
+      if(pick.some(function(x){return!x.first||!x.last||x.phone.replace(/\D/g,'').length<8}))return bad('Pour chaque personne qui vient chercher l’enfant : prénom, nom et téléphone.',f.querySelector('[name=pk0f]'));
+      if(!pick.length&&rows.some(function(x){return!x.leaveAlone}))return bad('Indiquez au moins une personne qui vient chercher votre enfant, avec son téléphone.',f.querySelector('[name=pk0f]'));
       var signer=val(f,'[name=signer]');if(!signer)return bad('Indiquez votre prénom et votre nom.',f.querySelector('[name=signer]'));
-      if(!f.ok.checked||!f.urg.checked||!f.exact.checked)return bad('Cochez les trois cases pour valider la charte.');
-      if(!drawn)return bad('Signez dans le cadre.');
+      if(!f.ok.checked)return bad('Cochez la case pour valider la charte.',f.ok);
       var btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Enregistrement…';
-      var now=new Date(),file={familyId:fam.id,emails:fam.emails||[user.email],kind:'charte',version:C.version,signer:signer,by:user.email,kids:rows.map(function(x){return x.name}).join(', '),sign:pad.toDataURL('image/png'),date:today(),at:now.toISOString(),season:S.season||'',answers:{riders:rows,pickup:pick}};
-      // the signed copy first (it is the proof), then the rider sheets and the people allowed to pick up
-      RLD.add('inscriptionFiles',file).then(function(){var ops=rows.map(function(x){var data={birthDate:x.birthDate,emergency:x.emergency,leaveAlone:x.leaveAlone,allergies:x.allergies,medical:x.medical,infos:x.infos,imageGroup:x.imageGroup,imageRights:x.imageRights};if('schoolPickup' in x)data.schoolPickup=x.schoolPickup;return{col:'riders',id:x.id,op:'update',data:data}});
+      var now=new Date(),file={familyId:fam.id,emails:fam.emails||[user.email],kind:'charte',version:C.version,signer:signer,by:user.email,accepted:true,kids:rows.map(function(x){return x.name}).join(', '),date:today(),at:now.toISOString(),season:S.season||'',answers:{riders:rows,pickup:pick}};
+      // the validated copy first (it is the proof: who, which account, when, which version), then the rider sheets and the people allowed to pick up
+      RLD.add('inscriptionFiles',file).then(function(){var ops=rows.map(function(x){var data={birthDate:x.birthDate,emergency:x.emergency,leaveAlone:x.leaveAlone,allergies:x.allergies,medical:x.medical,infos:'',imageGroup:x.imageGroup,imageRights:x.imageRights};if('schoolPickup' in x)data.schoolPickup=x.schoolPickup;return{col:'riders',id:x.id,op:'update',data:data}});
           ops.push({col:'families',id:fam.id,op:'update',data:{pickup:pick}});return RLD.batch(ops)})
-        .then(function(){toast('Charte signée, merci '+signer.split(' ')[0]+' ! 🤘');tab='charte';shell()},function(x){btn.disabled=false;btn.textContent='Signer la charte';fail(x);bad('L’enregistrement n’a pas marché. Réessayez, ou écrivez-nous à contact@roulettes.club.')})}})}
+        .then(function(){toast('Charte validée, merci '+signer.split(' ')[0]+' ! 🤘');tab='charte';shell()},function(x){btn.disabled=false;btn.textContent='Valider la charte';fail(x);bad('L’enregistrement n’a pas marché. Réessayez, ou écrivez-nous à contact@roulettes.club.')})}})}
   function riderForm(r,admin,done,famId,emails){r=r||{};var crews=(S.crews||CREWS);
     open(r.id?'Fiche de '+r.firstName:'Nouveau rider','<form id="rf"><div class="form2">'+
       '<label class="f">Prénom<input name="firstName" required value="'+esc(r.firstName)+'"></label><label class="f">Nom<input name="lastName" value="'+esc(r.lastName)+'"></label>'+

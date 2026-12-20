@@ -165,7 +165,7 @@ dialog::backdrop{background:rgba(8,4,20,.75)}
     var tb=document.getElementById('tabs'),list=TABS_M.slice();if(user.admin)list=list.concat([['|']],TABS_A);
     tb.innerHTML=list.map(function(x){return x[0]==='|'?'<span class="sep"></span>':'<button role="tab" data-t="'+x[0]+'" aria-selected="false">'+x[1]+'</button>'}).join('');
     [].forEach.call(tb.querySelectorAll('[data-t]'),function(b){b.onclick=function(){go(b.dataset.t)}});
-    if(location.hash==='#charte'){if(!tab)tab='charte';history.replaceState(null,'',location.pathname+location.search)}
+    if(location.hash==='#charte'){if(!tab)tab='charte';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
     go(tab||(user.admin?'crm':'riders'));chBanner()}
   // a family that has not signed the current charter sees it everywhere, and the tab is marked
   function chBanner(){if(!window.RLCharte)return;mine().then(function(d){if(!d.fams.length)return;return myCharte().then(function(c){var b=document.querySelector('#tabs [data-t=charte]');

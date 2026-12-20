@@ -105,7 +105,7 @@ dialog.lock{width:min(900px,98vw)}dialog.lock::backdrop{background:rgba(8,4,20,.
 <script src="firebase-config.js?v=3"></script>
 <script src="rl-data.js?v=8"></script>
 <script src="rl-rider.js?v=4"></script>
-<script src="rl-charte.js?v=2"></script>
+<script src="rl-charte.js?v=3"></script>
 <script>
 (function(){
   var main=document.getElementById('main'),who=document.getElementById('who'),dlg=document.getElementById('dlg'),dlgT=document.getElementById('dlg-t'),dlgB=document.getElementById('dlg-b');
@@ -214,7 +214,7 @@ dialog.lock{width:min(900px,98vw)}dialog.lock::backdrop{background:rgba(8,4,20,.
           '<label class="f">En cas d’urgence, on appelle (nom, lien, téléphone)<input name="e'+i+'" value="'+esc(k.emergency||'')+'" placeholder="Awa Diallo, maman, 06 12 34 56 78"></label>'+
           '<label class="f">Allergies<input name="al'+i+'" value="'+esc(k.allergies||'')+'" placeholder="Aucune"></label>'+
           '<label class="f">Santé, précautions, autres infos utiles<input name="m'+i+'" value="'+esc([k.medical,k.infos].filter(Boolean).join(' · '))+'" placeholder="Asthme, traitement, lunettes…"></label></div>'+
-          '<div class="ch-grid">'+q('Peut partir seul à la fin du cours','a'+i,k.leaveAlone)+(school?q('Laurène le récupère à l’école (16h30)','s'+i,k.schoolPickup):'')+
+          '<div class="ch-grid">'+q('Peut partir seul à la fin du cours','a'+i,k.leaveAlone)+(school?q('La prof le récupère à l’école (16h30)','s'+i,k.schoolPickup):'')+
           q('📸 Photos dans le groupe WhatsApp des familles','g'+i,k.imageGroup)+q('📸 Photos sur le site et les réseaux du club','w'+i,photo)+'</div></fieldset>'}).join('')+
       '<fieldset class="pk"><legend>👥 Qui peut venir chercher '+(kids.length>1?'les enfants':'votre enfant')+' ? (vous compris si vous venez vous-même)</legend>'+[0,1,2].map(function(i){var x=pk[i]||{};return'<div class="pkrow"><input name="pk'+i+'f" placeholder="Prénom" value="'+esc(x.first)+'"><input name="pk'+i+'l" placeholder="Nom" value="'+esc(x.last)+'"><input name="pk'+i+'p" type="tel" placeholder="Téléphone" value="'+esc(x.phone)+'"><input name="pk'+i+'r" placeholder="Lien : maman, nounou, grand-père…" value="'+esc(x.rel)+'"></div>'}).join('')+'</fieldset>'+
       '<h2>3. Je valide</h2><label class="f">Prénom et nom du parent / représentant·e légal·e<input name="signer" autocomplete="name" value="'+esc(done?done.signer:(user.name&&user.name!==user.email?user.name:''))+'"></label>'+
